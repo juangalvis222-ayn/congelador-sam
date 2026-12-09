@@ -3,3 +3,6 @@ __pycache__/
 examen3/datos/
 examen2/datos/
 *.log
+examen3/informe/informe_E3.html
+examen3/informe/*.pdf
+examen3/informe/*.zip
