@@ -27,22 +27,14 @@ python examen2/informe/latex/tablas_e2.py       # filas de las tablas del inform
 - Semillas de desarrollo 101–105; la configuración se cierra en `resultados/config_cerrada.json` antes de evaluar las de prueba 201–205.
 - Todas las métricas son deterministas.
 
-## Reproducir el examen 3
+## Examen 3
 
-```bash
-python examen3/generar_datos.py   # simulador de referencia: semillas 101-105 (desarrollo) y 201-205 (prueba), 4 escenarios
-python examen3/sintonia.py        # estadística de sensores y Q empírica (solo desarrollo)
-python examen3/desarrollo.py      # elección del modelo del filtro (solo desarrollo)
-python examen3/experimentos.py    # evaluación final en prueba -> examen3/resultados/tabla_metodos.csv
-python examen3/figuras.py         # figuras y análisis de observabilidad / convergencia temporal
-```
-
-Los CSV de `examen3/datos/` no se versionan: se regeneran exactamente con `generar_datos.py`
-(semillas fijas). La configuración cerrada antes de evaluar prueba queda en `examen3/resultados/config.json`.
+El código y las instrucciones del examen 3 están en la rama `examen-3`.
 
 ## Procedencia y uso de IA
 
 `examen3/referencia/` es el *Simulador de referencia para el examen 3* entregado por el docente, sin
 modificaciones. El código propio se desarrolló con apoyo de un asistente de IA (Claude) bajo mi
 dirección; cada etapa se verificó con pruebas físicas, comparación con la verdad simulada en semillas
-de desarrollo y una prueba de control (filtro de partículas frente a Kalman con 20 000 partículas).
+de desarrollo y, en el examen 3, una prueba de control (filtro de partículas con 5000 partículas frente
+al Kalman).
