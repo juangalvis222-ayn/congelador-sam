@@ -1,0 +1,17 @@
+Simulador de referencia para el examen 3
+
+Pueden usar su gemelo del examen 2 o este simulador, con los mismos criterios de evaluación y sin penalización por elegir la referencia. No es obligatorio ejecutar ambos simuladores. Este material evita que las dificultades del examen 2 bloqueen la estimación. No contiene filtros resueltos.
+
+SAM 2026-2
+No contiene soluciones de estimadores. Requiere Python 3 sin paquetes adicionales.
+Ejemplo:
+python3 simulador_referencia_examen_3.py --seed 101 --scenario nominal --out datos
+Desarrollo: semillas 101 a 105. Prueba: 201 a 205.
+Repetir para escenarios nominal, puerta_oculta, perdida y falla.
+--dt 0.5 permite comprobar convergencia temporal frente a --dt 1.
+
+Columnas de mediciones: tiempo s, potencia térmica W, ambiente °C, voltajes RTD y NTC, reconstrucciones nominales °C y lectura de pared °C. Son reconstrucciones con parámetros nominales, no temperaturas ideales. La puerta solo se informa en nominal. En perdida faltan todos los canales durante diez minutos desde la hora 6; en falla se anula la refrigeración durante dos horas desde la hora 4. El resto de condiciones aleatorias permanece igual para cada semilla.
+El archivo verdad incluye producto y puerta real SOLO PARA EVALUAR. No leerlo dentro de los filtros. El código generador se mantiene separado del estimador; no acceder a su estado ni a sus parámetros particulares sorteados.
+
+KF: temperaturas reconstruidas; PF: mismo modelo y temperaturas reconstruidas que KF. No se exige EKF ni UKF. En puerta oculta ambos usan el modo cerrado nominal y justifican Q; incluir modo de puerta es opcional. No incluye una solución de los filtros.
+Los parámetros son didácticos. Las distribuciones son las de la separata; el simulador incluye incertidumbre paramétrica y de sensores. Las calibraciones de E2 las genera el grupo según la guía. En E3 se justifica R por propagación o ensayos de desarrollo. La cuantización se representa mediante voltaje equivalente del código ADC.
