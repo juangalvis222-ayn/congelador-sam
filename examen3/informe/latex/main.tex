@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor lleva la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 44\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
+Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor acerca la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 44\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -212,7 +212,7 @@ En ninguna corrida $T_p$ salió de $[-50,-15]$\gC{} (máximo $-22{,}6$\gC), así
 \section{Discusión}
 \begin{itemize}
 \item \textbf{Cuándo conviene cada filtro.} Con modelo lineal y ruido gaussiano el KF es óptimo: aquí da los intervalos mejor calibrados a menor costo. El PF tendría sentido para lo no lineal, como el estado de la puerta, combinado con un KF para el resto (Rao-Blackwellización).
-\item \textbf{Datos ausentes.} Los filtros solo predicen; 10\,min es poco frente a la constante de 2,3\,h del producto y $T_p$ casi no se afecta (Fig.~\ref{fig:kf}).
+\item \textbf{Datos ausentes.} Los filtros solo predicen; 10\,min es poco frente a la inercia térmica del producto ($\approx 5{,}6$\,h) y $T_p$ casi no se afecta (Fig.~\ref{fig:kf}).
 \item \textbf{Puerta oculta.} La cobertura de KF-6 baja de 99,9\,\% a 89\,\% y el NIS medio sube de 3,2 a 3,7 (esperado: 3): las aperturas no informadas lo vuelven algo sobreconfiado. En nominal el intervalo es conservador.
 \item \textbf{Sesgo residual.} KF-6 conserva de $+0{,}16$ a $+0{,}40$\gC, del orden de la calibración de los sensores, que el modelo no puede separar.
 \item \textbf{Meta de 2\gC.} El ancho medio la cumple, y muestra a muestra se cumple en el 66--71\,\% de la operación estable: al inicio el intervalo es ancho y luego baja a unos 0,6\gC.
