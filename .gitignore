@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+examen3/datos/
+examen2/datos/
+*.log
