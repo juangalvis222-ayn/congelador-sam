@@ -14,7 +14,7 @@ def num(x, d=2, signo=False):
         return "--"
     v = float(x)
     s = f"{v:+.{d}f}" if signo else f"{v:.{d}f}"
-    return s.replace(".", ",").replace("-", r"	extminus{}")
+    return s.replace(".", ",").replace("-", r"\textminus{}")
 
 
 def pct(x):

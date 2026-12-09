@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor lleva la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 50\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
+Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor lleva la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 45\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -48,13 +48,13 @@ En la cadena de frío no basta con medir el aire: el medicamento responde con re
 \begin{itemize}
 \item Consigna de aire $-25$\gC, termostato en $[-26,-24]$\gC.
 \item Rango del producto $[-50,-15]$\gC; meta: intervalo del 95\,\% con ancho $\le 2$\gC{} en operación estable.
-\item Escenarios: \textbf{nominal} (puerta conocida), \textbf{puerta oculta}, \textbf{pérdida} de todas las mediciones (10\,min, hora 6) y \textbf{falla} de refrigeración (2\,h, hora 4).
+\item Escenarios: \textbf{nominal} (puerta conocida), \textbf{puerta oculta}, \textbf{pérdida} de todas las mediciones (10\,min, hora 6) y \textbf{falla} de refrigeración (2\,h, hora 4). Fuera del nominal la puerta no se informa.
 \end{itemize}
 
 % ------------------------------------------------------------------
 \section{Metodología}
 \subsection{Separación de la información}
-Se usó el simulador de referencia del examen \cite{enunciado} sin modificaciones. Los filtros solo reciben lo que tendría un equipo real (Fig.~\ref{fig:flujo}); la verdad simulada se usa únicamente para evaluar. Las semillas 101--105 (desarrollo) sirvieron para sintonizar; la configuración se cerró en un archivo antes de correr las semillas 201--205 (prueba).
+Se usó el simulador de referencia del examen \cite{enunciado} sin modificaciones. Los filtros solo reciben lo que tendría un equipo real (Fig.~\ref{fig:flujo}); los filtros nunca reciben la verdad simulada; la de las semillas de desarrollo solo se usó para estimar $Q$ y $R$, y la de prueba solo para evaluar. Las semillas 101--105 (desarrollo) sirvieron para sintonizar; la configuración se cerró en un archivo antes de correr las semillas 201--205 (prueba).
 
 \begin{figure}[!t]
 \centering
@@ -102,8 +102,9 @@ Observabilidad, 6 estados & rango 5 de 6 \\
 \item \textbf{R}: del residuo de los sensores en desarrollo ($\sigma$ = 0,15; 0,35 y 0,20\gC{} para RTD, NTC y pared), más el sesgo fijo de cada sensor.
 \item \textbf{Q}: residuo de predicción a un paso del modelo nominal; recoge el error de parámetros ($\pm 10$\,\%) y, con la puerta oculta, las aperturas.
 \item \textbf{Inicio}: primera medición, con $T_p = T_a$ y $\sigma = 2$\gC.
-\item \textbf{KF} \cite{kalman}: forma de Joseph, sin invertir matrices; si faltan mediciones solo predice.
+\item \textbf{KF} \cite{kalman}: forma de Joseph, sin invertir matrices; usa solo los canales disponibles y, si faltan todos, solo predice.
 \item \textbf{PF} bootstrap \cite{gordon}: $N$ = 200 y 1000, pesos en logaritmo, remuestreo sistemático si $N_\mathrm{eff} < N/2$; tres semillas por caso.
+\item \textbf{Nombres}: KF-3 y PF-3 usan el modelo de 3 estados; KF-6 y PF-6, el aumentado de 6 (Sec.~III-A). \textbf{Cobertura}: fracción de muestras, excluida la primera hora, con $T_p$ verdadero dentro del intervalo del 95\,\%.
 \end{itemize}
 
 % ------------------------------------------------------------------
@@ -125,12 +126,34 @@ La Fig.~\ref{fig:proceso} resume el proceso de desarrollo; todas las decisiones 
 \node[caja, fill=naranjaclaro, below=of p1] (p2) {Intervalos casi nulos\\\footnotesize aunque $N_\mathrm{eff}$ sea alto};
 \node[caja, below=of p2] (p3) {Control: con ruido en todos los\\\footnotesize estados el PF coincide con el KF};
 \node[caja, below=of p3] (p4) {Causa: estados casi estáticos\\\footnotesize $\to$ núcleo Liu--West \cite{liuwest}};
-\node[caja, fill=verdeclaro, below=of p4] (p5) {\textbf{PF-6: cobertura 18--50\,\%}\\\footnotesize mejora, sin llegar al 95\,\%};
+\node[caja, fill=verdeclaro, below=of p4] (p5) {\textbf{PF-6: cobertura 29\,\%}\\\footnotesize en desarrollo; sin llegar al 95\,\%};
 \foreach \a/\b in {k1/k2,k2/k3,k3/k4,k4/k5,p1/p2,p2/p3,p3/p4,p4/p5} \draw[flecha] (\a) -- (\b);
 \end{tikzpicture}}
 \caption{Proceso de desarrollo de cada filtro: hallazgo (naranja), diagnóstico, corrección y resultado (verde).}
 \label{fig:proceso}
 \end{figure}
+
+\begin{table*}[!t]
+\centering
+\caption{Resultados de $T_p$ en prueba (semillas 201--205, excluida la primera hora; PF: media de tres semillas)}
+\label{tab:resultados}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Escenario & Método & RMSE (\textdegree C) & Sesgo (\textdegree C) & Ancho medio (\textdegree C) & Ancho última h (\textdegree C) & Cobertura \\
+\midrule
+\csname @@input\endcsname tabla_resultados.tex
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize Ancho IC: ancho total del intervalo del 95\,\%. Resaltado: método recomendado.}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig2_trayectorias_201.png}
+\caption{Semilla de prueba 201. KF-6 (azul, con su intervalo) sigue a $T_p$ verdadero (naranja); KF-3 queda por encima. PF-6 (verde, punteado) salta unos 2,5\gC{} a la hora 2,4 por una apertura no informada y tarda horas en recuperarse. En la falla el producto sube durante 2\,h y KF-6 reproduce el retraso. Las franjas grises marcan la pérdida y la falla.}
+\label{fig:trayectorias}
+\end{figure*}
 
 \subsection{Kalman: modelo aumentado}
 Con los parámetros sorteados ($\pm 10$\,\%), el balance del aire tiene un error fijo de hasta $\pm 2{,}5$\,W que el KF-3 atribuye al producto: 1\,W equivale a 0,33\gC{} en $T_p$. Por eso aumentar $Q$ no lo corrige. Se agregaron tres estados: un sesgo común de los sensores de aire, el sesgo de pared y una perturbación de calor $q_d$ ($\sigma$ inicial de 3\,W). Solo con $q_d$ se alcanza el 95\,\% (Fig.~\ref{fig:desarrollo}).
@@ -150,47 +173,29 @@ El código del PF se validó contra el KF: con ruido en todos los estados y 5000
 % ------------------------------------------------------------------
 \section{Resultados en prueba}
 
-\begin{table*}[!t]
-\centering
-\caption{Resultados de $T_p$ en prueba (semillas 201--205, desde la primera hora; PF: media de tres semillas)}
-\label{tab:resultados}
-\begin{tabular}{@{}llrrrrr@{}}
-\toprule
-Escenario & Método & RMSE (\textdegree C) & Sesgo (\textdegree C) & Ancho IC medio (\textdegree C) & Ancho IC última hora (\textdegree C) & Cobertura \\
-\midrule
-\csname @@input\endcsname tabla_resultados.tex
-\bottomrule
-\multicolumn{7}{@{}l}{\footnotesize Ancho IC: ancho total del intervalo del 95\,\%. Resaltado: método recomendado.}
-\end{tabular}
-\end{table*}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.88\textwidth]{fig2_trayectorias_201.png}
-\caption{Semilla de prueba 201. KF-6 (azul, con su intervalo) sigue a $T_p$ verdadero (naranja); KF-3 queda por encima. En la falla el producto sube durante 2\,h y KF-6 reproduce el retraso. Las franjas grises marcan la pérdida y la falla.}
-\label{fig:trayectorias}
-\end{figure*}
 
 \textbf{Lectura de la Tabla~\ref{tab:resultados}:}
 \begin{itemize}
 \item \textbf{KF-6} cubre la verdad el 89--99,9\,\% del tiempo, con ancho medio de 1,5--1,7\gC{} que baja a 0,5--0,6\gC{} al final (Fig.~\ref{fig:trayectorias}).
 \item \textbf{KF-3} queda sesgado ($+0{,}15$ a $+0{,}79$\gC) y cubre solo el 19--29\,\%.
-\item \textbf{PF}: errores puntuales similares a KF-6 (0,53 frente a 0,55\gC{} con puerta oculta), pero intervalos de milésimas de grado (PF-3) o de unos 0,2\gC{} (PF-6). Su RMSE varía 0,19--0,37\gC{} entre semillas.
-\item $N_\mathrm{eff}/N$ se mantiene en 0,6--0,7 y no hubo fallas numéricas.
+\item \textbf{PF}: RMSE del mismo orden que KF-6 (0,43--0,53 frente a 0,25--0,55\gC), pero intervalos angostos: 0,02--0,10\gC{} en promedio en PF-3 (milésimas al final) y 0,35--0,74\gC{} en PF-6. La desviación estándar de su RMSE entre semillas del PF es 0,19--0,37\gC.
+\item Pasar de 200 a 1000 partículas baja poco el RMSE del PF-3 (0,64--0,67 a 0,57--0,65\gC), deja la cobertura bajo el 4\,\% y duplica el costo.
+\item $N_\mathrm{eff}/N$ se mantiene en 0,6--0,7, el PF remuestrea en 760--1400 de los 4320 pasos y no hubo fallas numéricas.
 \item Costo por muestra: KF $\approx$ 43\,\textmu s; PF-200 $\approx$ 68\,\textmu s; PF-1000 $\approx$ 152\,\textmu s; PF-6 $\approx$ 224\,\textmu s.
 \end{itemize}
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{fig3_diagnostico_kf.png}
-\caption{KF-6. Izquierda: sin mediciones, $\sigma(T_a)$ crece de 0,14 a 0,51\gC{} y se recupera con la primera medición; $\sigma(T_p)$ apenas cambia. Derecha: el filtro aprende $q_d$ a lo largo de las 12\,h.}
+\caption{KF-6. Izquierda: sin mediciones, $\sigma(T_a)$ crece de 0,14 a 0,51\gC{} y se recupera con la primera medición; $\sigma(T_p)$ apenas cambia. Derecha: $\sigma(q_d)$ baja de 3 a 1,5\,W en 12\,h.}
 \label{fig:kf}
 \end{figure}
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{fig4_particulas.png}
-\caption{PF-6, escenario nominal. $N_\mathrm{eff}/N$ se mantiene sobre el umbral (línea), pero el intervalo de $T_p$ se angosta mucho más que el del KF.}
+\caption{PF-6, escenario nominal. Izquierda: media móvil de 10\,min de $N_\mathrm{eff}/N$ (0,6--0,7); remuestrea cuando cae bajo 0,5 (línea). Derecha: el intervalo de $T_p$ se angosta mucho más que el del KF.}
 \label{fig:pf}
 \end{figure}
 
@@ -198,9 +203,9 @@ Escenario & Método & RMSE (\textdegree C) & Sesgo (\textdegree C) & Ancho IC me
 En ninguna corrida $T_p$ salió de $[-50,-15]$\gC{} (máximo $-22{,}6$\gC), así que todos los métodos indicaron \emph{dentro}, sin alarmas falsas. Para probar la lógica se repitió la falla con un límite de prueba de $-23{,}5$\gC{} (no es un requisito):
 \begin{itemize}
 \item $T_p$ supera el límite en las 5 corridas, por menos de 1\gC.
-\item \textbf{KF-6}: aviso (intervalo indeterminado) en las 5 corridas, sin demora; alarma confirmada (intervalo completamente fuera) en 3 de 5, con demora de 4--20\,min. En las otras la excursión es menor que el semiancho del intervalo. 29 muestras de alarma falsa.
-\item \textbf{PF-6}: confirma en 4 de 5 corridas y antes, pero con 2487 muestras de alarma falsa por sus intervalos angostos.
-\item Un intervalo bien calibrado se traduce en alarmas confiables.
+\item \textbf{KF-6}: el aviso (intervalo indeterminado) ya está activo antes de cada excursión; alarma confirmada (intervalo completamente fuera) en 3 de 5 corridas, con demora de 4--20\,min; 1873 de 3702 muestras de excursión quedan sin confirmar porque la excursión es menor que el semiancho. Solo 29 muestras de alarma falsa.
+\item \textbf{PF-6}: confirma en 4 de 5 corridas con menos omisiones (732), pero sus intervalos angostos producen 2487 muestras de alarma falsa.
+\item El KF-6 casi no da falsas alarmas, a cambio de confirmar tarde o no confirmar excursiones menores que su semiancho.
 \end{itemize}
 
 % ------------------------------------------------------------------
@@ -211,13 +216,13 @@ En ninguna corrida $T_p$ salió de $[-50,-15]$\gC{} (máximo $-22{,}6$\gC), así
 \item \textbf{Puerta oculta.} La cobertura de KF-6 baja de 99,9\,\% a 89\,\% y el NIS medio sube de 3,2 a 3,7 (esperado: 3): las aperturas no informadas lo vuelven algo sobreconfiado. En nominal el intervalo es conservador.
 \item \textbf{Sesgo residual.} KF-6 conserva de $+0{,}16$ a $+0{,}40$\gC, del orden de la calibración de los sensores, que el modelo no puede separar.
 \item \textbf{Meta de 2\gC.} El ancho medio la cumple, y muestra a muestra se cumple en el 66--71\,\% de la operación estable: al inicio el intervalo es ancho y luego baja a unos 0,6\gC.
-\item \textbf{Medir solo el aire no basta.} En la falla su RMSE frente a $T_p$ es 2,6\gC.
+\item \textbf{Medir solo el aire no basta.} En la falla su RMSE frente a $T_p$ es 2,6\gC. Con la puerta oculta, incluso KF-3 es peor que esa lectura (0,82 frente a 0,76\gC).
 \end{itemize}
 
 % ------------------------------------------------------------------
 \section{Conclusiones}
 \begin{itemize}
-\item El KF con estado aumentado es el estimador recomendado: RMSE de 0,25--0,55\gC, cobertura de 89--99,9\,\% y ancho medio dentro de la meta, a unos 50\,\textmu s por muestra.
+\item El KF con estado aumentado es el estimador recomendado: RMSE de 0,25--0,55\gC, cobertura de 89--99,9\,\% y ancho medio de 1,5--1,7\gC, a unos 45\,\textmu s por muestra. La meta de 2\gC{} se cumple en el 66--71\,\% de la operación estable, tras las primeras horas.
 \item El modelo de 3 estados del enunciado es sobreconfiado porque no representa el error de parámetros; el diagnóstico en desarrollo lo identificó y corrigió.
 \item El PF da errores puntuales del mismo orden, pero subestima sus intervalos en estados casi estáticos; el paso siguiente es un PF Rao-Blackwellizado.
 \end{itemize}
