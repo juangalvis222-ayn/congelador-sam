@@ -1,0 +1,12 @@
+canal,etapa,error_unidad_-25C,max_abs_error_-50a0C,desv_poblacion_o_ruido_C
+rtd,E0 ideal + inversión,1.42109e-14,4.26326e-14,0
+rtd,E1 + divisor + ADC,0.00233905,0.00792689,0
+rtd,E2 + tolerancias,0.088541,0.144519,0.158839
+rtd,E3 + sesgo,0.160399,0.223781,0.235229
+rtd,E4 + ruido (por muestra),0.15583,0.635185,0.149069
+ntc,E0 ideal + inversión,0,4.26326e-14,0
+ntc,E1 + divisor + ADC,0.000231661,0.000907914,0
+ntc,E2 + tolerancias,-0.0105914,0.0173864,0.120803
+ntc,E3 + sesgo,-0.107034,0.113265,0.218047
+ntc,E4 + ruido (por muestra),-0.114158,1.3419,0.34411
+pared,zw = Tw + bw + vw,-0.149798,0.844361,0.203677

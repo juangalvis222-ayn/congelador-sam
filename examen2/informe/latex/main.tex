@@ -1,0 +1,328 @@
+% Informe Examen 2 - Sistemas Avanzados de Medición 2026-2
+% Compilar con pdfLaTeX (Overleaf). Las filas de las Tablas II, III, IV y V y la nota de la Tabla III
+% se generan con: python tablas_e2.py (lee examen2/resultados/).
+% Las cifras del texto provienen de examen2/resultados/ (mismas que informe/construir_informe.py).
+\documentclass[journal,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{textcomp}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage{dblfloatfix}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{azulclaro}{HTML}{EEF3F8}
+\definecolor{naranjaclaro}{HTML}{FDF0EB}
+\definecolor{verdeclaro}{HTML}{E7F2E8}
+\definecolor{fuenteU}{HTML}{1F5FA8}
+\definecolor{fuenteB}{HTML}{2A8A2A}
+\definecolor{fuenteM}{HTML}{C8590A}
+\definecolor{fuenteC}{HTML}{666666}
+\newcommand{\cab}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}
+\newcommand{\gC}{\,\textdegree C}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=3pt}
+\graphicspath{{figuras/}{./}}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.7}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{1}
+
+\begin{document}
+
+\title{Gemelo digital e incertidumbre de la medición de temperatura en un congelador de medicamentos}
+
+\author{Juan Diego García Galvis, código 1193227751\\
+\textit{Maestría en Ingeniería Eléctrica, Universidad Tecnológica de Pereira}\\
+\textit{Sistemas Avanzados de Medición 2026-2 --- Examen 2 --- Trabajo individual}\\[2pt]
+\footnotesize Repositorio: [ENLACE\_REPO] (rama \texttt{examen-2}, commit [COMMIT]) --- Video: [ENLACE\_VIDEO]}
+
+\maketitle
+
+\begin{abstract}
+Se verifica un gemelo térmico de un congelador de medicamentos, se modela por etapas la medición de la temperatura del aire (RTD, NTC, divisor y ADC de 16 bits), se calibra y valida cada unidad, y se propaga la incertidumbre por linealización y por Monte Carlo. En 800 trayectorias de prueba no hubo excursiones del producto, incluso con una falla de refrigeración de 2\,h. Todos los canales cumplen la meta de ancho $\le 2$\gC; calibrar cada unidad y fusionar RTD y NTC reduce el RMSE del aire de 0,274 a 0,141\gC.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cadena de frío, gemelo digital, calibración, incertidumbre, Monte Carlo.
+\end{IEEEkeywords}
+
+% ------------------------------------------------------------------
+\section{Introducción}
+El medicamento debe vigilarse de forma continua y con un plan ante fallas del equipo \cite{cdc}. Condiciones del caso \cite{enunciado}:
+\begin{itemize}
+\item Consigna del aire $-25$\gC, termostato en $[-26,-24]$\gC; producto en $[-50,-15]$\gC.
+\item Meta: intervalo del 95\,\% con ancho $\le 2$\gC{} en operación estable, aplicada aquí a la temperatura del \textbf{aire} reconstruida (el intervalo del producto y las alarmas son del examen 3).
+\item Escenarios: (a) sello nominal, (b) fuga del sello duplicada ($\times 2$), ambos también con falla de refrigeración de 2\,h desde la hora 4; (c) mejora de medición (fusión RTD+NTC).
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Metodología}
+Pasos del enunciado: 1--2 en \S\ref{sec:gemelo}; 3 en \S\ref{sec:cadena}; 4 en \S\ref{sec:prop}; 5 en \S\ref{sec:mc}; 6 en \S\ref{sec:prueba} y \S\ref{sec:decision}. Un solo comando (\texttt{python examen2/ejecutar\_todo.py}, 1--2\,min) regenera todas las figuras y tablas; los resultados son deterministas.
+
+\begin{figure*}[!b]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,
+  caja/.style={draw, rounded corners=2pt, align=center, minimum width=2.75cm, minimum height=1.25cm, inner sep=2pt},
+  flecha/.style={-{Stealth[length=2mm]}}, node distance=0.42cm]
+% fila 1
+\node[caja] (ent) {Entradas\\\footnotesize $q_c$, $T_e$, puerta $d$\\\footnotesize\textcolor{fuenteU}{$T_e$, puertas}};
+\node[caja, fill=azulclaro, right=of ent] (gem) {Gemelo RK4 1\,s\\\footnotesize $T_a$, $T_p$, $T_w$\\\footnotesize\textcolor{fuenteU}{$C$, $G$ $\pm 10$\,\%}};
+\node[caja, right=of gem] (err) {$T_a + b + v$\\\footnotesize\textcolor{fuenteU}{$b$ $\pm 0{,}3$\gC}\\\footnotesize\textcolor{fuenteM}{$v$: 0,15 / 0,35\gC}};
+\node[caja, right=of err] (sen) {Sensor $R(T)$\\\footnotesize RTD / NTC\\\footnotesize\textcolor{fuenteU}{$R_0$, $\alpha$, $R_{25}$, $\beta$}};
+\node[caja, right=of sen] (div) {Divisor\\\footnotesize $R_\mathrm{lim}$ 100\,$\Omega$ / 100\,k$\Omega$\\\footnotesize\textcolor{fuenteC}{$V_\mathrm{ref}$ compartida}};
+\node[caja, right=of div] (adc) {ADC 16 bits\\\footnotesize\textcolor{fuenteC}{$V_\mathrm{ref}$: se cancela}\\\footnotesize\textcolor{fuenteM}{cuantización}};
+% fila 2
+\node[caja, below=1.0cm of ent] (inv) {Inversión nominal\\\footnotesize $\hat R \to \hat T$ ($R_0$, $\alpha$, $R_{25}$, $\beta$\\\footnotesize nominales)};
+\node[caja, fill=azulclaro, right=of inv] (cal) {Calibración 2 parám.\\\footnotesize 4 baños, 30 muestras\\\footnotesize\textcolor{fuenteB}{$e_\mathrm{ref}$; ruido promediado}};
+\node[caja, right=of cal] (fus) {Fusión RTD+NTC\\\footnotesize $w_\mathrm{RTD} = 0{,}845$\\\footnotesize (varianza inversa)};
+\node[caja, right=of fus] (int) {Intervalo 95\,\%\\\footnotesize $\hat T \pm 1{,}96\,u$\\\footnotesize $u$: presupuesto};
+\node[caja, right=of int] (dec) {Decisión\\\footnotesize meta $\le 2$\gC\\\footnotesize riesgo de $T_p$};
+\draw[flecha] (ent) -- (gem);
+\draw[flecha] (gem) -- (err);
+\draw[flecha] (err) -- (sen);
+\draw[flecha] (sen) -- (div);
+\draw[flecha] (div) -- (adc);
+\draw[flecha] (adc.south) -- ++(0,-0.38) -| (inv.north);
+\draw[flecha] (inv) -- (cal);
+\draw[flecha] (cal) -- (fus);
+\draw[flecha] (fus) -- (int);
+\draw[flecha] (int) -- (dec);
+% leyenda
+\node[below=0.25cm of fus, font=\footnotesize] {%
+\textcolor{fuenteU}{\rule{7pt}{7pt}}~sorteo por unidad (trayectoria)\quad
+\textcolor{fuenteB}{\rule{7pt}{7pt}}~por baño de calibración\quad
+\textcolor{fuenteM}{\rule{7pt}{7pt}}~por muestra (cada 10\,s)\quad
+\textcolor{fuenteC}{\rule{7pt}{7pt}}~común (se cancela)};
+\end{tikzpicture}}
+\caption{Cadena gemelo--medida--decisión. Bajo cada bloque, las fuentes de error, coloreadas según cuándo se sortean. $V_\mathrm{ref}$ es común al divisor y al ADC y se cancela.}
+\label{fig:bloques}
+\end{figure*}
+
+\subsection{Gemelo}
+Tres estados (aire $T_a$, producto $T_p$, pared $T_w$) con los parámetros de la separata \cite{enunciado}, integrados con RK4 de 1\,s y muestreo de 10\,s. Supuestos:
+\begin{itemize}
+\item $x_0 = [-25, -25, -20{,}45]$\gC; $T_e = 25$\gC{} (nominal), $\mathcal{U}(23, 27)$\gC{} en Monte Carlo.
+\item El termostato actúa sobre la $T_a$ verdadera, como el simulador de referencia \cite{enunciado}.
+\item Puertas: esperas exponenciales (0,5 aperturas/h), duración $\mathcal{U}(20, 90)$\,s.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.83\textwidth]{fig2_gemelo.png}
+\caption{Gemelo. (a) Calentamiento sin refrigeración. (b) Ciclo del termostato: $T_p$ filtra la oscilación de $T_a$. (c) Convergencia: RK4 coincide con la solución exacta; el desfase entre 1\,s y 0,5\,s es del ciclo, no del integrador.}
+\label{fig:gemelo}
+\end{figure*}
+
+\subsection{Medición y calibración}
+\begin{itemize}
+\item \textbf{Cadena} (Fig.~\ref{fig:bloques}): sesgo y ruido se suman a $T$ antes de la conversión eléctrica; la reconstrucción usa parámetros nominales. Se construyó por etapas, comprobando cada una.
+\item \textbf{Pared:} canal directo $z_w = T_w + b_w + v_w$ ($\sigma = 0{,}2$\gC).
+\item \textbf{Calibración} por unidad: baños de $-40$, $-30$, $-20$ y $-10$\gC{} (30 muestras); error de referencia de 0,05\gC{} común a los canales de una unidad en cada baño. Recta en $T$ (RTD, pared) y en $1/T$ (NTC), elegida sin usar la validación.
+\item \textbf{Validación} en baños distintos: $-35$, $-25$ y $-15$\gC.
+\end{itemize}
+
+\subsection{Incertidumbre y Monte Carlo}
+\begin{itemize}
+\item $\Sigma_y \approx J\Sigma_\theta J^\top$ a $T_a = -25$\gC{} (29 fuentes, Tabla~\ref{tab:fuentes}) frente a Monte Carlo de la misma cadena \cite{gum}. Intervalo de cada lectura: $\pm 1{,}96\,u$.
+\item 800 trayectorias de 12\,h por lote. Los escenarios comparten todas las realizaciones (números aleatorios comunes). EMC: error estándar de Monte Carlo.
+\item Mejora (c): fusión de RTD y NTC calibradas con $w_\mathrm{RTD} = \sigma_N^2/(\sigma_R^2+\sigma_N^2) = 0{,}845$ (varianza inversa del ruido).
+\item Condiciones: \emph{estable} (puerta cerrada y refrigeración disponible desde hace $\ge 10$\,min), \emph{perturbada} (el resto, con refrigeración) y \emph{falla} (horas 4--6, sin frío).
+\item Ajuste con semillas 101--105; configuración cerrada antes de evaluar 201--205.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Resultados}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.83\textwidth]{fig4_cadena_medida.png}
+\caption{(a) Resolución del ADC: la NTC es 15 veces más fina a $-25$\gC{} y se degrada en frío. (b, c) Error de una unidad por etapas: la cuantización es despreciable, tolerancias y sesgo dejan un error fijo y el ruido (banda gris) domina cada lectura.}
+\label{fig:cadena}
+\end{figure*}
+
+\subsection{Gemelo}
+\label{sec:gemelo}
+Todas las verificaciones son aserciones del código y pasan (Tabla~\ref{tab:verif}, Fig.~\ref{fig:gemelo}).
+
+\begin{table}[!t]
+\centering
+\caption{Verificaciones del gemelo}
+\label{tab:verif}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.37\columnwidth}>{\raggedright\arraybackslash}p{0.57\columnwidth}@{}}
+\toprule
+Prueba & Resultado \\
+\midrule
+Equilibrio ($q_c = 0$, 12\,h) & desviación 0,0\gC \\
+Sin refrigeración, 12\,h & $T_a \to -5{,}2$\gC, monótona \\
+Más extracción (1\,h) & $-58{,}0$\gC{} (300\,W) $<$ $-51{,}5$\gC{} (250\,W) \\
+Puerta abierta 10\,min & $-9{,}4$\gC{} frente a $-37{,}7$\gC \\
+1\,h sin frío & $\Delta T_a$ 5,65\gC; $\Delta T_p$ 0,67\gC \\
+RK4 frente a exacta & $\le 4{,}4\cdot 10^{-11}$\gC \\
+Ciclo, 1\,s frente a 0,5\,s & 17,57\,\% / 17,33\,\%$^{*}$ \\
+\bottomrule
+\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{0.96\columnwidth}@{}}{\footnotesize $^{*}$ $T_a$ punto a punto difiere hasta 2,01\gC{} por desfase del ciclo del termostato, no del integrador (BITACORA.md).}
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Una apertura manual de 60\,s a la hora 2 sube $T_a$ hasta $-20{,}9$\gC{} ($-24{,}0$\gC{} con puerta cerrada) y $T_p$ solo 0,017\gC.
+\item Con aperturas aleatorias (3 en 12\,h) $T_a$ llega a $-19{,}9$\gC{} y $T_p$ a $-24{,}91$\gC.
+\item Sin puertas y con $T_e = 25$\gC, duplicar la fuga del sello sube el ciclo de trabajo de 17,6\,\% a 20,5\,\%.
+\end{itemize}
+
+\subsection{Cadena de medida}
+\label{sec:cadena}
+\begin{itemize}
+\item La cuantización es despreciable: $\le 0{,}008$\gC{} (RTD) entre $-50$ y 0\gC. Sensibilidad a $-25$\gC: 3,51\,mV/\textdegree C (RTD) y $-51{,}18$\,mV/\textdegree C (NTC); códigos 29278--32768 y 58699--16489 entre $-50$ y 0\gC.
+\item Ningún canal satura en operación: la NTC llega a fondo de escala bajo $-128{,}6$\gC{} y la RTD a código 0 bajo $-259{,}7$\gC.
+\item Sin calibrar, en el promedio de 30 muestras de cada baño dominan el sesgo y las tolerancias; calibrar reduce el RMSE de validación entre 2,6 y 6,0 veces, hasta el valor predicho (Tabla~\ref{tab:cadena}).
+\end{itemize}
+
+\begin{table}[!t]
+\centering
+\caption{Resolución a $-25$\gC{} y validación (800 unidades de desarrollo; baños $-35/-25/-15$\gC)}
+\label{tab:cadena}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Canal & \textdegree C/LSB & \cab{RMSE\\crudo} & \cab{RMSE\\calibrado} & \cab{$u$\\predicha} \\
+\midrule
+\csname @@input\endcsname tabla_cadena.tex
+\bottomrule
+\multicolumn{5}{@{}>{\raggedright\arraybackslash}p{0.96\columnwidth}@{}}{\footnotesize RMSE y $u$ en \textdegree C del promedio de 30 muestras por baño; intervalo entre los tres baños de validación.}
+\end{tabular}
+\end{table}
+
+\subsection{Propagación de incertidumbre}
+\label{sec:prop}
+\begin{table}[!t]
+\centering
+\caption{Fuentes de incertidumbre de la cadena}
+\label{tab:fuentes}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llc>{\raggedright\arraybackslash}p{0.27\columnwidth}@{}}
+\toprule
+Fuente & Distribución & Unid. & Se sortea por \\
+\midrule
+\csname @@input\endcsname tabla_fuentes.tex
+\bottomrule
+\multicolumn{4}{@{}>{\raggedright\arraybackslash}p{0.96\columnwidth}@{}}{\footnotesize \csname @@input\endcsname nota_fuentes.tex}
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Incertidumbre por muestra a $-25$\gC: lineal frente a Monte Carlo (200\,000 muestras)}
+\label{tab:linmc}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Salida & \cab{$u$\\lin.} & \cab{$u$\\MC} & \cab{Ancho\\lin.} & \cab{Ancho\\MC} & \cab{Cob.\\$\pm1{,}96u$} \\
+\midrule
+\csname @@input\endcsname tabla_linmc.tex
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $u$ y anchos en \textdegree C.}
+\end{tabular}
+\end{table}
+\begin{itemize}
+\item La linealización vale en todo el rango (Tabla~\ref{tab:linmc}): entre $-50$ y 0\gC, $u_\mathrm{MC}/u_\mathrm{lin}$ difiere de 1 como máximo 0,4\,\%.
+\item Tras calibrar, el ruido por muestra aporta el 96\,\% de la varianza de la RTD.
+\item $V_\mathrm{ref}$ (con una tolerancia supuesta de $\pm 1$\,\%) es común a divisor y ADC y se cancela (${\sim}10^{-11}$\gC); contarla dos veces añadiría por error 2,58\gC{} a la RTD.
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.87\textwidth]{fig6_montecarlo_falla.png}
+\caption{(a, b) Convergencia Monte Carlo (barras $\pm 1{,}96$ EMC). (c, d) Falla de 2\,h (zona gris): mediana y banda 2,5--97,5\,\% en 800 trayectorias; la banda de $T_p$ no supera $-22{,}2$\gC{} y el máximo absoluto (fuga $\times 2$) es $-21{,}9$\gC, a casi 7\gC{} del límite de $-15$\gC.}
+\label{fig:mc}
+\end{figure*}
+
+\begin{table*}[!b]
+\centering
+\caption{Aire reconstruido en prueba (semillas 201--205, 800 trayectorias; sesgo, RMSE y ancho en condición estable)}
+\label{tab:prueba}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Canal & Sesgo & RMSE & \cab{Ancho\\95\,\%} & \cab{Cob.\\estable} & \cab{Cob.\\perturbada} & \cab{Cob.\\falla} & \cab{Cob. P5\\por unidad} & \cab{RMSE\\desarrollo} \\
+\midrule
+\csname @@input\endcsname tabla_prueba.tex
+\bottomrule
+\multicolumn{9}{@{}l}{\footnotesize Sesgo, RMSE y ancho en \textdegree C. P5: percentil 5 de la cobertura por trayectoria. EE de la cobertura: máx. 0,0031. Resaltado: mejora recomendada.}\\
+\multicolumn{9}{@{}l}{\footnotesize Última fila: lectura de aire usada como si fuera $T_p$.}
+\end{tabular}
+\end{table*}
+
+\subsection{Experimentos Monte Carlo (desarrollo)}
+\label{sec:mc}
+\begin{itemize}
+\item \textbf{Números aleatorios comunes:} el error de las diferencias es 3,3--16 veces menor que con muestras independientes.
+\item \textbf{Fuga $\times 2$} (con puertas y $T_e$ aleatoria): ciclo de trabajo 19,14\,\% $\to$ 22,15\,\%, energía $+15{,}7$\,\%; en la falla, pico de $T_p$ $+0{,}252$\gC.
+\item \textbf{Falla de 2\,h:} $T_p$ sube 1,84\gC{} (mediana) y llega como máximo a $-22{,}19$\gC{} (fuga $\times 2$: $-21{,}94$\gC). El aire se recupera en 3,7\,min y el producto en 3,5\,h (a 1\gC{} de su valor previo).
+\item \textbf{Sin excursiones:} 0/800 trayectorias, 0\,min fuera de rango.
+\item \textbf{Convergencia:} de $N = 100$ a 800, $P(T_{a,\max} > -15$\gC$)$ se estabiliza en $0{,}42 \pm 0{,}03$ y el percentil 97,5 de $T_{p,\max}$ en $-22{,}53 \pm 0{,}05$\gC{} ($\pm$ = 1,96 EMC). Con $N = 100$ ese percentil no es fiable.
+\item \textbf{Margen:} 0/200 excursiones con 6\,h de falla ($P < 1{,}5$\,\%); 2/200 con 7\,h y 79/200 con 8\,h (sello nominal).
+\end{itemize}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.83\textwidth]{fig7_validacion.png}
+\caption{Semillas de prueba. (a) Ancho del intervalo del 95\,\% frente a la meta de 2\gC. (b) Cobertura en condición estable y perturbada (puntos; el eje empieza en 0,93). (c) Cobertura por trayectoria (bigotes 5--95\,\%): sin calibrar, el sesgo fijo de cada unidad deja algunas muy por debajo del 95\,\%.}
+\label{fig:validacion}
+\end{figure*}
+
+\subsection{Validación en semillas de prueba}
+\label{sec:prueba}
+\begin{itemize}
+\item Prueba y desarrollo coinciden (RMSE a $\le 0{,}006$\gC; Tabla~\ref{tab:prueba}); la cobertura es del 95\,\% en las tres condiciones porque los sensores no tienen dinámica.
+\item Sin calibrar, la cobertura solo se cumple en promedio: el 5\,\% de las unidades RTD con peor cobertura queda por debajo del 76,8\,\% (Fig.~\ref{fig:validacion}c).
+\item El aire no sirve como $T_p$: RMSE de 5,27\gC{} en la falla. Esto motiva el estimador del examen 3.
+\item Producto en prueba: 0/800 excursiones ($P < 0{,}38$\,\%); peor $T_{p,\max}$ en la falla $-22{,}27$\gC{} (fuga $\times 2$: $-21{,}96$\gC). Recuperación: aire 3,5\,min, producto 3,4\,h.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Decisión}
+\label{sec:decision}
+\begin{itemize}
+\item La meta de ancho $\le 2$\gC{} se cumple en todos los canales, incluso sin calibrar (RTD 1,08\gC).
+\item \textbf{Recomendación: calibrar cada unidad y fusionar RTD y NTC.} RMSE 0,274 $\to$ 0,141\gC{} ($-49$\,\%): la mayor parte la da la calibración (0,274 $\to$ 0,153\gC) y la fusión añade un 7,9\,\% (0,153 $\to$ 0,141\gC). Ancho 1,08 $\to$ 0,55\gC; percentil 5 de la cobertura por unidad 76,8\,\% $\to$ 93,6\,\% (en desarrollo: RMSE 0,279 $\to$ 0,141\gC).
+\item Tras calibrar, el percentil 5 por unidad queda en 93,6--94,4\,\%: el residuo de la calibración ($u \approx 0{,}029$\gC{} en la RTD) actúa como un pequeño sesgo fijo, como predice el presupuesto.
+\item Mantenimiento: revisar el sello; la fuga duplicada cuesta un 15,7\,\% más de energía; con fallas de 2\,h no hubo excursiones en 800 trayectorias ($P < 0{,}38$\,\%).
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Conclusiones}
+\begin{itemize}
+\item El gemelo pasa todas las pruebas físicas y RK4 de 1\,s coincide con la solución exacta.
+\item El error sistemático crudo (sesgo y tolerancias) se reduce con la calibración a un residuo de ${\approx}0{,}03$\gC, y la validación independiente confirma el error predicho. La propagación lineal coincide con Monte Carlo ($\le 0{,}4$\,\%).
+\item Con 2\,h de falla el producto queda a más de 6,9\gC{} del límite; el riesgo aparece con fallas de 7--8\,h.
+\item La medición del aire cumple la meta, pero no representa al producto en transitorios: se necesita un estimador de estado (examen 3).
+\item Alcance y siguientes pasos: los sensores se modelaron sin dinámica; las tolerancias de $C$, $G$ ($\pm 10$\,\%) y de $V_\mathrm{ref}$ son supuestas; la probabilidad de excursión solo queda acotada (regla del tres), y el margen de 7--8\,h proviene de desarrollo ($N = 200$, sello nominal).
+\end{itemize}
+
+\noindent\textbf{Declaración de uso de IA.} Trabajo individual (el enunciado prevé grupos de 2 a 3). Un asistente de IA (Claude, de Anthropic) apoyó el código y la redacción preliminar bajo dirección del autor, quien definió los supuestos y verificó los resultados con las pruebas físicas, la solución exacta, el contraste lineal--Monte Carlo y la validación en semillas separadas. Errores y correcciones: BITACORA.md.
+
+\begin{thebibliography}{3}
+\bibitem{enunciado} G.~A. Holguín Londoño, ``Separata: Modelo térmico del congelador'' y ``Examen 2: Gemelo digital e incertidumbre'', Sistemas Avanzados de Medición, Universidad Tecnológica de Pereira, 2026.
+\bibitem{cdc} Centers for Disease Control and Prevention, ``Vaccine storage and handling,'' en \emph{Epidemiology and Prevention of Vaccine-Preventable Diseases (Pink Book)}, cap.~5. [En línea]. Disponible: \url{https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-5-vaccine-storage-and-handling.html}
+\bibitem{gum} JCGM, \emph{Guide to the expression of uncertainty in measurement}, JCGM 100:2008, y \emph{Supplement 1 --- Propagation of distributions using a Monte Carlo method}, JCGM 101:2008.
+\end{thebibliography}
+
+\end{document}

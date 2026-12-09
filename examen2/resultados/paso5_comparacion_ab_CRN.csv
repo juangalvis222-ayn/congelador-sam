@@ -1,0 +1,13 @@
+comparacion,metrica,media_a,media_b,dif_b_menos_a,se_pareado_CRN,se_independiente
+b_fuga_x2-a_nominal,ciclo_trabajo,0.191401,0.221467,0.0300665,9.59292e-05,0.000564599
+b_fuga_x2-a_nominal,energia_kWh,0.574206,0.664438,0.0902325,0.000204092,0.00167814
+b_fuga_x2-a_nominal,Tp_max,-24.9062,-24.913,-0.00675743,0.000230174,0.00112922
+b_fuga_x2-a_nominal,Ta_max,-20.2491,-20.1867,0.0624621,0.0127401,0.0425869
+b_falla-a_falla,ciclo_trabajo,0.184165,0.212562,0.0283979,8.60106e-05,0.000530377
+b_falla-a_falla,energia_kWh,0.552262,0.637259,0.0849978,0.000197343,0.0015821
+b_falla-a_falla,Tp_max,-23.0832,-22.8312,0.252009,0.00144857,0.0115817
+b_falla-a_falla,Ta_max,-15.1417,-14.2045,0.93722,0.00710489,0.112234
+b_falla-a_falla,dTp_falla,1.86832,2.12517,0.256847,0.00143577,0.0115109
+b_falla-a_falla,Ta_max_falla,-15.1547,-14.2156,0.939083,0.00713938,0.112252
+b_falla-a_falla,rec_Ta_min,3.75333,4.47958,0.72625,0.011054,0.0372968
+b_falla-a_falla,dTp_12h_vs_4h,0.657825,0.7447,0.0868752,0.000488229,0.00358753

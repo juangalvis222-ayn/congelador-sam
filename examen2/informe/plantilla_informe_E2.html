@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Examen 2 · Gemelo digital e incertidumbre · Juan Diego García Galvis</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.28; color: #000; margin: 0; }
+.titulo { text-align: center; font-size: 21pt; line-height: 1.12; margin: 0 0 8px; }
+.autor { text-align: center; font-size: 11pt; margin-bottom: 2px; }
+.afil { text-align: center; font-size: 9pt; font-style: italic; }
+.enlaces { text-align: center; font-size: 8.8pt; margin: 4px 0 12px; }
+.cols { column-count: 2; column-gap: 7mm; text-align: justify; hyphens: auto; }
+.resumen { font-size: 9.2pt; font-weight: bold; margin: 0 0 5px; }
+.resumen i { font-weight: bold; }
+.clave { font-size: 9.2pt; font-weight: bold; font-style: italic; margin: 0 0 8px; }
+h2 { font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; letter-spacing: .3px; margin: 13px 0 5px; break-after: avoid; }
+h3 { font-size: 10pt; font-style: italic; font-weight: normal; margin: 8px 0 3px; break-after: avoid; }
+p { margin: 0 0 5px; text-indent: 1em; }
+p.ni { text-indent: 0; }
+ul { margin: 2px 0 6px; padding-left: 1.3em; }
+li { margin-bottom: 2.5px; text-align: left; }
+figure { margin: 8px 0 10px; break-inside: avoid; text-align: center; }
+figure img, figure svg { width: 100%; }
+figure.ancha { column-span: all; margin: 6px 0 12px; }
+figure.ancha img { width: 88%; }
+figcaption { font-size: 8.5pt; text-align: justify; margin-top: 3px; line-height: 1.22; }
+.tabla { break-inside: avoid; margin: 8px 0 10px; }
+.tabla.ancha { column-span: all; }
+.tcap { font-size: 8.5pt; text-align: center; font-variant: small-caps; margin-bottom: 3px; line-height: 1.22; }
+.nota { font-size: 8pt; margin-top: 2px; text-align: left; }
+table { border-collapse: collapse; width: 100%; font-size: 8.4pt; }
+th, td { padding: 1.4px 5px; text-align: right; }
+thead th { border-top: 1.2px solid #000; border-bottom: .8px solid #000; font-weight: normal; }
+tbody tr:last-child td { border-bottom: 1.2px solid #000; }
+td:first-child, th:first-child { text-align: left; }
+.res td:nth-child(2), .res th:nth-child(2) { text-align: left; }
+tr.esc td { border-top: .5px solid #999; }
+.sel td { font-weight: bold; background: #eef3f8; }
+.ref { font-size: 8.4pt; padding-left: 1.7em; text-indent: -1.7em; margin: 0 0 2px; text-align: left; }
+.decl { font-size: 8.8pt; }
+sub, sup { font-size: 72%; line-height: 0; }
+</style>
+<body>
+
+<div class="titulo">Gemelo digital e incertidumbre de la medición de temperatura en un congelador de medicamentos</div>
+<div class="autor">Juan Diego García Galvis &nbsp;·&nbsp; código 1193227751</div>
+<div class="afil">Maestría en Ingeniería Eléctrica, Universidad Tecnológica de Pereira · Sistemas Avanzados de Medición 2026-2 · Examen 2 · Trabajo individual</div>
+<div class="enlaces">Repositorio: [ENLACE_REPO] (rama <span style="font-family:Consolas,monospace">examen-2</span>, commit [COMMIT]) · Video: [ENLACE_VIDEO]</div>
+
+<div class="cols">
+<p class="resumen ni"><i>Resumen</i>—Se verifica un gemelo térmico de un congelador de medicamentos, se modela por etapas la medición de la temperatura del aire (RTD, NTC, divisor y ADC de 16 bits), se calibra y valida cada unidad, y se propaga la incertidumbre por linealización y por Monte Carlo. En 800 trayectorias de prueba no hubo excursiones del producto, incluso con una falla de refrigeración de 2 h. Todos los canales cumplen la meta de ancho ≤ 2 °C; calibrar cada unidad y fusionar RTD y NTC reduce el RMSE del aire de @@P_RMSE_CRU@@ a @@P_RMSE_FUS@@ °C.</p>
+<p class="clave ni">Palabras clave—Cadena de frío, gemelo digital, calibración, incertidumbre, Monte Carlo.</p>
+
+<h2>I. Introducción</h2>
+<p>El medicamento debe vigilarse de forma continua y con un plan ante fallas del equipo [2]. Condiciones del caso [1]:</p>
+<ul>
+<li>Consigna del aire −25 °C, termostato en [−26, −24] °C; producto en [−50, −15] °C.</li>
+<li>Meta: intervalo del 95 % con ancho ≤ 2 °C en operación estable, aplicada aquí a la temperatura del <b>aire</b> reconstruida (el intervalo del producto y las alarmas son del examen 3).</li>
+<li>Escenarios: sello nominal, fuga del sello duplicada y falla de refrigeración de 2 h desde la hora 4.</li>
+</ul>
+
+<h2>II. Metodología</h2>
+<figure class="ancha"><svg viewBox="0 0 520 112" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman" font-size="8">
+<defs><marker id="f" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#000"/></marker></defs>
+<g stroke="#000" stroke-width=".6">
+<rect x="1" y="4" width="74" height="34" rx="3" fill="#fff"/><rect x="89" y="4" width="74" height="34" rx="3" fill="#eef3f8"/>
+<rect x="177" y="4" width="74" height="34" rx="3" fill="#fff"/><rect x="265" y="4" width="74" height="34" rx="3" fill="#fff"/>
+<rect x="353" y="4" width="74" height="34" rx="3" fill="#fff"/><rect x="441" y="4" width="78" height="34" rx="3" fill="#fff"/>
+<rect x="1" y="58" width="92" height="34" rx="3" fill="#fff"/><rect x="107" y="58" width="96" height="34" rx="3" fill="#eef3f8"/>
+<rect x="217" y="58" width="92" height="34" rx="3" fill="#fff"/><rect x="323" y="58" width="92" height="34" rx="3" fill="#fff"/>
+<rect x="429" y="58" width="90" height="34" rx="3" fill="#fff"/>
+</g>
+<g text-anchor="middle">
+<text x="38" y="15">Entradas</text><text x="38" y="25">q<tspan baseline-shift="-1.8" font-size="6">c</tspan>, T<tspan baseline-shift="-1.8" font-size="6">e</tspan>, puerta d</text><text x="38" y="34" fill="#1f5fa8" font-size="7">T<tspan baseline-shift="-1.8" font-size="5">e</tspan>, puertas</text>
+<text x="126" y="15">Gemelo RK4 1 s</text><text x="126" y="25">T<tspan baseline-shift="-1.8" font-size="6">a</tspan>, T<tspan baseline-shift="-1.8" font-size="6">p</tspan>, T<tspan baseline-shift="-1.8" font-size="6">w</tspan></text><text x="126" y="34" fill="#1f5fa8" font-size="7">C, G ±10 %</text>
+<text x="214" y="15">T<tspan baseline-shift="-1.8" font-size="6">a</tspan> + b + v</text><text x="214" y="25" font-size="7"><tspan fill="#1f5fa8">b ±0,3 °C</tspan></text><text x="214" y="34" font-size="7" fill="#c8590a">v: 0,15 / 0,35 °C</text>
+<text x="302" y="15">Sensor R(T)</text><text x="302" y="25">RTD · NTC</text><text x="302" y="34" fill="#1f5fa8" font-size="7">R0, α, R25, β</text>
+<text x="390" y="15">Divisor</text><text x="390" y="25" font-size="7.5">Rlim 100 Ω / 100 kΩ</text><text x="390" y="34" font-size="7" fill="#666">V<tspan baseline-shift="-1.8" font-size="5">ref</tspan> compartida</text>
+<text x="480" y="15">ADC 16 bits</text><text x="480" y="25" font-size="7" fill="#666">V<tspan baseline-shift="-1.8" font-size="5">ref</tspan>: se cancela</text><text x="480" y="34" fill="#c8590a" font-size="7">cuantización</text>
+<text x="47" y="69">Inversión nominal</text><text x="47" y="79" font-size="7.5">R̂ → T̂ (R0, α, R25, β</text><text x="47" y="88" font-size="7.5">nominales)</text>
+<text x="155" y="69">Calibración 2 parám.</text><text x="155" y="79" font-size="7.5">4 baños · 30 muestras</text><text x="155" y="88" font-size="7" fill="#2a8a2a">e<tspan baseline-shift="-1.8" font-size="5">ref</tspan>, ruido promediado</text>
+<text x="263" y="69">Fusión RTD+NTC</text><text x="263" y="79" font-size="7.5">w<tspan baseline-shift="-1.8" font-size="5">RTD</tspan> = 0,845</text><text x="263" y="88" font-size="7.5">(varianza inversa)</text>
+<text x="369" y="69">Intervalo 95 %</text><text x="369" y="79" font-size="7.5">T̂ ± 1,96 u</text><text x="369" y="88" font-size="7.5">u: presupuesto</text>
+<text x="474" y="69">Decisión</text><text x="474" y="79" font-size="7.5">meta ≤ 2 °C</text><text x="474" y="88" font-size="7.5">riesgo de T<tspan baseline-shift="-1.8" font-size="5">p</tspan></text>
+</g>
+<g stroke="#000" stroke-width=".7" fill="none">
+<line x1="75" y1="21" x2="87" y2="21" marker-end="url(#f)"/><line x1="163" y1="21" x2="175" y2="21" marker-end="url(#f)"/>
+<line x1="251" y1="21" x2="263" y2="21" marker-end="url(#f)"/><line x1="339" y1="21" x2="351" y2="21" marker-end="url(#f)"/>
+<line x1="427" y1="21" x2="439" y2="21" marker-end="url(#f)"/>
+<path d="M480,38 L480,48 L47,48 L47,56" marker-end="url(#f)"/>
+<line x1="93" y1="75" x2="105" y2="75" marker-end="url(#f)"/><line x1="203" y1="75" x2="215" y2="75" marker-end="url(#f)"/>
+<line x1="309" y1="75" x2="321" y2="75" marker-end="url(#f)"/><line x1="415" y1="75" x2="427" y2="75" marker-end="url(#f)"/>
+</g>
+<g font-size="7.5"><rect x="60" y="101" width="8" height="7" fill="#1f5fa8"/><text x="71" y="107">sorteo por unidad (trayectoria)</text>
+<rect x="190" y="101" width="8" height="7" fill="#2a8a2a"/><text x="201" y="107">por baño de calibración</text>
+<rect x="300" y="101" width="8" height="7" fill="#c8590a"/><text x="311" y="107">por muestra (cada 10 s)</text>
+<rect x="410" y="101" width="8" height="7" fill="#666"/><text x="421" y="107">común (se cancela)</text></g>
+</svg><figcaption>Fig. 1. Cadena gemelo–medida–decisión. Bajo cada bloque, las fuentes de error, coloreadas según cuándo se sortean. V<sub>ref</sub> es común al divisor y al ADC y se cancela.</figcaption></figure>
+
+<h3>A. Gemelo</h3>
+<p>Tres estados (aire T<sub>a</sub>, producto T<sub>p</sub>, pared T<sub>w</sub>) con los parámetros de la separata [1], integrados con RK4 de 1 s y muestreo de 10 s. Supuestos:</p>
+<ul>
+<li>x<sub>0</sub> = [−25, −25, −20,45] °C; T<sub>e</sub> = 25 °C (nominal), U(23, 27) °C en Monte Carlo.</li>
+<li>El termostato actúa sobre la T<sub>a</sub> verdadera, como el simulador de referencia [1].</li>
+<li>Puertas: esperas exponenciales (0,5 aperturas/h), duración U(20, 90) s.</li>
+</ul>
+
+<h3>B. Medición y calibración</h3>
+<ul>
+<li><b>Cadena</b> (Fig. 1): sesgo y ruido se suman a T antes de la conversión eléctrica; la reconstrucción usa parámetros nominales. Se construyó por etapas, comprobando cada una.</li>
+<li><b>Calibración</b> por unidad: baños de −40, −30, −20 y −10 °C (30 muestras); error de referencia de 0,05 °C común a los canales de una unidad en cada baño. Recta en T (RTD) y en 1/T (NTC), elegida sin usar la validación.</li>
+<li><b>Validación</b> en baños distintos: −35, −25 y −15 °C.</li>
+</ul>
+
+<h3>C. Incertidumbre y Monte Carlo</h3>
+<ul>
+<li>Σ<sub>y</sub> ≈ JΣ<sub>θ</sub>J<sup>T</sup> a T<sub>a</sub> = −25 °C (29 fuentes) frente a Monte Carlo de la misma cadena [3]. Intervalo de cada lectura: ±1,96u.</li>
+<li>800 trayectorias de 12 h por lote. Los escenarios comparten todas las realizaciones (números aleatorios comunes).</li>
+<li>Mejora (c): fusión de RTD y NTC calibradas con w<sub>RTD</sub> = 0,845.</li>
+<li>Condiciones: <i>estable</i> (puerta cerrada y frío disponible ≥ 10 min), <i>perturbada</i> y <i>falla</i>.</li>
+<li>Ajuste con semillas 101–105; configuración cerrada antes de evaluar 201–205.</li>
+</ul>
+
+<h2>III. Resultados</h2>
+<h3>A. Gemelo</h3>
+<p>Todas las verificaciones son aserciones del código y pasan (Tabla I, Fig. 2).</p>
+<div class="tabla"><div class="tcap">Tabla I. Verificaciones del gemelo</div>
+<table class="res"><colgroup><col style="width:47%"><col></colgroup><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Equilibrio (q<sub>c</sub> = 0, 12 h)</td><td>desviación @@EQ@@ °C</td></tr>
+<tr><td>Sin refrigeración, 12 h</td><td>T<sub>a</sub> → @@CAL_TA@@ °C, monótona</td></tr>
+<tr><td>Más extracción (1 h)</td><td>@@Q300@@ °C (300 W) &lt; @@Q250@@ °C (250 W)</td></tr>
+<tr><td>Puerta abierta 10 min</td><td>@@PA@@ °C frente a @@PC@@ °C</td></tr>
+<tr><td>1 h sin frío</td><td>ΔT<sub>a</sub> @@DTA1H@@ °C; ΔT<sub>p</sub> @@DTP1H@@ °C</td></tr>
+<tr><td>RK4 frente a exacta</td><td>≤ @@RK4_EX@@ °C</td></tr>
+<tr><td>Ciclo, 1 s frente a 0,5 s</td><td>@@CIC1@@ / @@CIC05@@*</td></tr>
+</tbody></table>
+<div class="nota">* T<sub>a</sub> punto a punto difiere hasta @@DIF_TA@@ °C por desfase del ciclo del termostato, no del integrador (BITACORA.md).</div></div>
+<p>Una apertura manual de 60 s a la hora 2 sube T<sub>a</sub> hasta @@M_PICO@@ °C y T<sub>p</sub> solo @@M_DTP@@ °C. Duplicar la fuga del sello sube el ciclo de trabajo de @@FUGA_C1@@ a @@FUGA_C2@@.</p>
+
+<figure class="ancha"><img src="../resultados/fig2_gemelo.png"><figcaption>Fig. 2. Gemelo. (a) Calentamiento sin refrigeración. (b) Ciclo del termostato: T<sub>p</sub> filtra la oscilación de T<sub>a</sub>. (c) Convergencia: RK4 coincide con la solución exacta; el desfase entre 1 s y 0,5 s es del ciclo, no del integrador.</figcaption></figure>
+
+<h3>B. Cadena de medida</h3>
+<ul>
+<li>La cuantización es despreciable: ≤ @@E1_RTD@@ °C (RTD) entre −50 y 0 °C; ningún canal satura en operación.</li>
+<li>Sin calibrar dominan el sesgo y las tolerancias; calibrar reduce el RMSE de validación entre @@RAZ_MIN@@ y @@RAZ_MAX@@ veces, hasta el valor predicho (Tabla II).</li>
+</ul>
+<div class="tabla ancha"><div class="tcap">Tabla II. Resolución a −25 °C, saturación y validación (800 unidades de desarrollo; baños −35/−25/−15 °C)</div>
+<table><thead><tr><th>Canal</th><th>°C/LSB</th><th>mV/°C</th><th>Códigos −50…0 °C</th><th>Saturación</th><th>RMSE crudo (°C)</th><th>RMSE calibrado (°C)</th><th>u predicha (°C)</th></tr></thead><tbody>
+@@TABLA1@@
+</tbody></table></div>
+
+<figure class="ancha"><img src="../resultados/fig4_cadena_medida.png"><figcaption>Fig. 3. (a) Resolución del ADC: la NTC es @@RATIO_RES@@ veces más fina a −25 °C y se degrada en frío. (b, c) Error de una unidad por etapas: la cuantización es despreciable, tolerancias y sesgo dejan un error fijo y el ruido (banda gris) domina cada lectura.</figcaption></figure>
+
+<h3>C. Propagación de incertidumbre</h3>
+<div class="tabla"><div class="tcap">Tabla III. Incertidumbre por muestra a −25 °C: lineal frente a Monte Carlo (200 000 muestras)</div>
+<table><thead><tr><th>Salida</th><th>u lin. (°C)</th><th>u MC (°C)</th><th>Ancho lin.</th><th>Ancho MC</th><th>Cob. ±1,96u</th></tr></thead><tbody>
+@@TABLA2@@
+</tbody></table></div>
+<ul>
+<li>La linealización vale en todo el rango: entre −50 y 0 °C, u<sub>MC</sub>/u<sub>lin</sub> difiere de 1 como máximo @@VAL_LIN@@.</li>
+<li>Tras calibrar, el ruido por muestra aporta el @@FRAC_RUIDO_CAL@@ de la varianza de la RTD.</li>
+<li>V<sub>ref</sub> es común a divisor y ADC y se cancela (~@@VREF_C@@ °C); contarla dos veces añadiría por error @@VREF_D_RTD@@ °C a la RTD.</li>
+</ul>
+
+<h3>D. Experimentos Monte Carlo (desarrollo)</h3>
+<ul>
+<li><b>Números aleatorios comunes:</b> el error de las diferencias es @@CRN_MIN@@–@@CRN_MAX@@ veces menor que con muestras independientes.</li>
+<li><b>Fuga ×2:</b> ciclo de trabajo @@CRN_CA@@ → @@CRN_CB@@, energía +@@CRN_E@@; en la falla, pico de T<sub>p</sub> +@@CRN_TP@@ °C.</li>
+<li><b>Falla de 2 h:</b> T<sub>p</sub> sube @@D_DTP@@ °C (mediana) y llega como máximo a @@D_TPMAX_A@@ °C (fuga ×2: @@D_TPMAX_B@@ °C). El aire se recupera en @@D_RECA@@ min y el producto en @@D_RECP@@ h (a 1 °C de su valor previo).</li>
+<li><b>Sin excursiones:</b> 0/800 trayectorias, 0 min fuera de rango.</li>
+<li><b>Convergencia:</b> de N = 100 a 800, P(T<sub>a,máx</sub> &gt; −15 °C) se estabiliza en @@CONV_P800@@ y el percentil 97,5 de T<sub>p,máx</sub> en @@CONV_TP800@@ °C (± = 1,96 EMC). Con N = 100 ese percentil no es fiable.</li>
+<li><b>Margen:</b> 0/200 excursiones con 6 h de falla (P &lt; @@COTA200@@); @@B7@@ con 7 h y @@B8@@ con 8 h (sello nominal).</li>
+</ul>
+
+<figure class="ancha"><img src="../resultados/fig6_montecarlo_falla.png"><figcaption>Fig. 4. (a, b) Convergencia Monte Carlo (barras ±1,96 EMC). (c, d) Falla de 2 h (zona gris): mediana y banda 2,5–97,5 % en 800 trayectorias; T<sub>p</sub> queda entre −25 y @@D_TPMAX_B1@@ °C, lejos del límite de −15 °C.</figcaption></figure>
+
+<h3>E. Validación en semillas de prueba</h3>
+<div class="tabla ancha"><div class="tcap">Tabla IV. Aire reconstruido en prueba (semillas 201–205, 800 trayectorias; sesgo, RMSE y ancho en condición estable)</div>
+<table><thead><tr><th>Canal</th><th>Sesgo (°C)</th><th>RMSE (°C)</th><th>Ancho 95 % (°C)</th><th>Cob. estable</th><th>Cob. perturbada</th><th>Cob. falla</th><th>Cob. peor 5 % unidades</th><th>RMSE desarrollo (°C)</th></tr></thead><tbody>
+@@TABLA3@@
+</tbody></table>
+<div class="nota">EE de la cobertura ≤ @@EE_COB@@. Resaltado: mejora recomendada. Última fila: lectura de aire usada como si fuera T<sub>p</sub>.</div></div>
+<ul>
+<li>Prueba y desarrollo coinciden (RMSE a ≤ @@DIF_DEV_PRU@@ °C); la cobertura es del 95 % en las tres condiciones porque los sensores no tienen dinámica.</li>
+<li>Sin calibrar, la cobertura solo se cumple en promedio: la peor RTD cubre el @@P_P5_CRU@@ (Fig. 5c).</li>
+<li>El aire no sirve como T<sub>p</sub>: RMSE de @@PX_RMSE_F@@ °C en la falla. Esto motiva el estimador del examen 3.</li>
+<li>Producto en prueba: 0/800 excursiones (P &lt; @@COTA@@); peor T<sub>p,máx</sub> en la falla @@T_TPMAX_A@@ °C (fuga ×2: @@T_TPMAX_B@@ °C).</li>
+</ul>
+
+<figure class="ancha"><img src="../resultados/fig7_validacion.png"><figcaption>Fig. 5. Semillas de prueba. (a) Ancho del intervalo del 95 % frente a la meta de 2 °C. (b) Cobertura por condición. (c) Cobertura por trayectoria (bigotes 5–95 %): sin calibrar, el sesgo fijo de cada unidad deja algunas muy por debajo del 95 %.</figcaption></figure>
+
+<h2>IV. Decisión</h2>
+<ul>
+<li>La meta de ancho ≤ 2 °C se cumple en todos los canales, incluso sin calibrar (RTD @@P_W_CRU@@ °C).</li>
+<li><b>Recomendación: calibrar cada unidad y fusionar RTD y NTC.</b> RMSE @@P_RMSE_CRU@@ → @@P_RMSE_FUS@@ °C (−@@RED_RMSE@@), ancho @@P_W_CRU@@ → @@P_W_FUS@@ °C, peor unidad @@P_P5_CRU@@ → @@P_P5_FUS@@ (en desarrollo: @@DEV_RMSE_CRU@@ → @@DEV_RMSE_FUS@@ °C).</li>
+<li>Tras calibrar, la peor unidad cubre @@P5CAL_MIN@@–@@P5CAL_MAX@@: el residuo de la calibración (u ≈ @@UCAL_RTD@@ °C en la RTD) actúa como un pequeño sesgo fijo, como predice el presupuesto.</li>
+<li>Mantenimiento: revisar el sello; la fuga duplicada cuesta un @@CRN_E@@ más de energía, sin riesgo para el producto con fallas de 2 h.</li>
+</ul>
+
+<h2>V. Conclusiones</h2>
+<ul>
+<li>El gemelo pasa todas las pruebas físicas y RK4 de 1 s coincide con la solución exacta.</li>
+<li>El error de medida crudo viene de sesgos y tolerancias; la calibración los elimina y la validación independiente confirma el error predicho. La propagación lineal coincide con Monte Carlo.</li>
+<li>Con 2 h de falla el producto queda a más de @@MARGEN@@ °C del límite; el riesgo aparece con fallas de 7–8 h.</li>
+<li>La medición del aire cumple la meta, pero no representa al producto en transitorios: se necesita un estimador de estado (examen 3).</li>
+</ul>
+
+<p class="decl ni" style="margin-top:8px"><b>Declaración de uso de IA.</b> Trabajo individual (el enunciado prevé grupos de 2 a 3). Un asistente de IA (Claude, de Anthropic) apoyó el código y la redacción preliminar bajo dirección del autor, quien definió los supuestos y verificó los resultados con las pruebas físicas, la solución exacta, el contraste lineal–Monte Carlo y la validación en semillas separadas. Errores y correcciones: BITACORA.md.</p>
+
+<h2>Referencias</h2>
+<p class="ref">[1] G. A. Holguín Londoño, “Separata · Modelo térmico del congelador” y “Examen 2 · Gemelo digital e incertidumbre”, Sistemas Avanzados de Medición, Universidad Tecnológica de Pereira, 2026.</p>
+<p class="ref">[2] Centers for Disease Control and Prevention, “Vaccine storage and handling,” en <i>Epidemiology and Prevention of Vaccine-Preventable Diseases (Pink Book)</i>, cap. 5. [En línea]. Disponible: https://www.cdc.gov/pinkbook/hcp/table-of-contents/chapter-5-vaccine-storage-and-handling.html</p>
+<p class="ref">[3] JCGM, <i>Guide to the expression of uncertainty in measurement</i>, JCGM 100:2008, y <i>Supplement 1 — Propagation of distributions using a Monte Carlo method</i>, JCGM 101:2008.</p>
+</div>
+</body></html>

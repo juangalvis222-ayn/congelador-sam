@@ -15,6 +15,18 @@ matrices A(d), B(d), discretización exacta por modo y análisis de observabilid
 
 Python 3.10+ con `numpy`, `scipy` y `matplotlib` (`pip install -r requirements.txt`).
 
+## Reproducir el examen 2
+
+Desde la raíz del repositorio (1–2 min; detalle en `examen2/README.md`):
+
+```bash
+python examen2/ejecutar_todo.py                 # pasos 1-6 -> examen2/resultados/ (figuras, CSV, JSON)
+python examen2/informe/latex/tablas_e2.py       # filas de las tablas del informe LaTeX (IEEEtran, Overleaf)
+```
+
+- Semillas de desarrollo 101–105; la configuración se cierra en `resultados/config_cerrada.json` antes de evaluar las de prueba 201–205.
+- Todas las métricas son deterministas.
+
 ## Reproducir el examen 3
 
 ```bash

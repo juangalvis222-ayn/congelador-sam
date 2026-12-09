@@ -1,0 +1,30 @@
+fuente,canal,distribucion,unidades,momento_sorteo,tipo,u_theta,c_crudo_rtd,contrib_crudo_rtd_C,c_crudo_ntc,contrib_crudo_ntc_C,contrib_cal_rtd_C,contrib_cal_ntc_C,contrib_fusion_C
+sesgo_rtd,RTD,uniforme ±0.3,°C,por trayectoria,sesgo fijo,0.173205,1,0.173205,0,0,6.21725e-11,0,5.32907e-11
+dR0,RTD,uniforme ±0.1,Ω,por trayectoria,sesgo fijo (tolerancia),0.057735,2.3474,0.135527,0,0,7.4607e-11,0,6.39488e-11
+dalfa,RTD,uniforme ±1.925e-05,1/°C,por trayectoria,sesgo fijo (tolerancia),1.1114e-05,-6493.51,0.0721688,0,0,1.42109e-11,0,1.24345e-11
+sesgo_ntc,NTC,uniforme ±0.3,°C,por trayectoria,sesgo fijo,0.173205,0,0,1,0.173205,0,0.000352309,5.46687e-05
+dR25,NTC,uniforme ±10,Ω,por trayectoria,sesgo fijo (tolerancia),5.7735,0,0,-0.00155895,0.00900059,0,0,0
+dbeta,NTC,uniforme ±19.75,K,por trayectoria,sesgo fijo (tolerancia),11.4027,0,0,-0.0105354,0.120132,0,2.84217e-11,5.32907e-12
+sesgo_pared,pared,uniforme ±0.3,°C,por trayectoria,sesgo fijo,0.173205,0,0,0,0,0,0,0
+eref_-40,todos,normal σ=0.05,°C,común por baño (todos los canales),común (calibración),0.05,0,0,0,0,0.0125,0.0132821,0.0126214
+eref_-30,todos,normal σ=0.05,°C,común por baño (todos los canales),común (calibración),0.05,0,0,0,0,0.0125,0.0127793,0.0125433
+eref_-20,todos,normal σ=0.05,°C,común por baño (todos los canales),común (calibración),0.05,0,0,0,0,0.0125,0.0122716,0.0124646
+eref_-10,todos,normal σ=0.05,°C,común por baño (todos los canales),común (calibración),0.05,0,0,0,0,0.0125,0.0117688,0.0123865
+vb_rtd_-40,RTD,normal σ=0.02739,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0273861,0,0,0,0,0.00684653,0,0.00578414
+vb_rtd_-30,RTD,normal σ=0.02739,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0273861,0,0,0,0,0.00684653,0,0.00578414
+vb_rtd_-20,RTD,normal σ=0.02739,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0273861,0,0,0,0,0.00684653,0,0.00578414
+vb_rtd_-10,RTD,normal σ=0.02739,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0273861,0,0,0,0,0.00684653,0,0.00578414
+vb_ntc_-40,NTC,normal σ=0.0639,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.063901,0,0,0,0,0,0.0169747,0.00263401
+vb_ntc_-30,NTC,normal σ=0.0639,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.063901,0,0,0,0,0,0.0163322,0.0025343
+vb_ntc_-20,NTC,normal σ=0.0639,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.063901,0,0,0,0,0,0.0156833,0.00243362
+vb_ntc_-10,NTC,normal σ=0.0639,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.063901,0,0,0,0,0,0.0150407,0.00233391
+vb_pared_-40,pared,normal σ=0.03651,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0365148,0,0,0,0,0,0,0
+vb_pared_-30,pared,normal σ=0.03651,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0365148,0,0,0,0,0,0,0
+vb_pared_-20,pared,normal σ=0.03651,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0365148,0,0,0,0,0,0,0
+vb_pared_-10,pared,normal σ=0.03651,°C,por baño y canal (promedio 30 muestras),aleatorio (calibración),0.0365148,0,0,0,0,0,0,0
+v_rtd,RTD,normal σ=0.15,°C,por muestra,ruido,0.15,1,0.15,0,0,0.15,0,0.126724
+v_ntc,NTC,normal σ=0.35,°C,por muestra,ruido,0.35,0,0,1,0.35,0,0.35,0.0543103
+v_pared,pared,normal σ=0.2,°C,por muestra,ruido,0.2,0,0,0,0,0,0,0
+q_rtd,RTD,uniforme ±2.518e-05,V,por muestra,cuantización,1.45362e-05,285.263,0.00414663,0,0,0.00414663,0,0.00350319
+q_ntc,NTC,uniforme ±2.518e-05,V,por muestra,cuantización,1.45362e-05,0,0,-19.5392,0.000284026,0,0.000284026,4.40729e-05
+dVref,"RTD, NTC",uniforme ±0.033,V,"por unidad, común a divisor y ADC",común (se cancela),0.0190526,7.45876e-10,1.42109e-11,0,0,2.13163e-11,0,1.77636e-11

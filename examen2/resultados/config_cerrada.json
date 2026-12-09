@@ -1,0 +1,35 @@
+{
+  "modos_calibracion": {
+    "rtd": "lineal",
+    "ntc": "inversa",
+    "pared": "lineal"
+  },
+  "banos_cal": [
+    -40.0,
+    -30.0,
+    -20.0,
+    -10.0
+  ],
+  "banos_val": [
+    -35.0,
+    -25.0,
+    -15.0
+  ],
+  "muestras_por_bano": 30,
+  "peso_rtd_fusion": 0.8448275862068965,
+  "k_cobertura": 1.96,
+  "u_crudo": {
+    "rtd": 0.2758499429877335,
+    "ntc": 0.4086719930943045,
+    "pared": 0.26457513110561304
+  },
+  "ventana_estable_s": 600.0,
+  "mejora_elegida": "calibración por unidad + fusión RTD+NTC (peso por varianza inversa)",
+  "semillas_desarrollo": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ]
+}
