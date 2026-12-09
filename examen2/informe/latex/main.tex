@@ -254,21 +254,6 @@ Salida & \cab{$u$\\lin.} & \cab{$u$\\MC} & \cab{Ancho\\lin.} & \cab{Ancho\\MC} &
 \label{fig:mc}
 \end{figure*}
 
-\begin{table*}[!b]
-\centering
-\caption{Aire reconstruido en prueba (semillas 201--205, 800 trayectorias; sesgo, RMSE y ancho en condición estable)}
-\label{tab:prueba}
-\footnotesize
-\begin{tabular}{@{}lrrrrrrrr@{}}
-\toprule
-Canal & Sesgo & RMSE & \cab{Ancho\\95\,\%} & \cab{Cob.\\estable} & \cab{Cob.\\perturbada} & \cab{Cob.\\falla} & \cab{Cob. P5\\por unidad} & \cab{RMSE\\desarrollo} \\
-\midrule
-\csname @@input\endcsname tabla_prueba.tex
-\bottomrule
-\multicolumn{9}{@{}l}{\footnotesize Sesgo, RMSE y ancho en \textdegree C. P5: percentil 5 de la cobertura por trayectoria. EE de la cobertura: máx. 0,0031. Resaltado: mejora recomendada.}\\
-\multicolumn{9}{@{}l}{\footnotesize Última fila: lectura de aire usada como si fuera $T_p$.}
-\end{tabular}
-\end{table*}
 
 \subsection{Experimentos Monte Carlo (desarrollo)}
 \label{sec:mc}
@@ -287,6 +272,22 @@ Canal & Sesgo & RMSE & \cab{Ancho\\95\,\%} & \cab{Cob.\\estable} & \cab{Cob.\\pe
 \caption{Semillas de prueba. (a) Ancho del intervalo del 95\,\% frente a la meta de 2\gC. (b) Cobertura en condición estable y perturbada (puntos; el eje empieza en 0,93). (c) Cobertura por trayectoria (bigotes 5--95\,\%): sin calibrar, el sesgo fijo de cada unidad deja algunas muy por debajo del 95\,\%.}
 \label{fig:validacion}
 \end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Aire reconstruido en prueba (semillas 201--205, 800 trayectorias; sesgo, RMSE y ancho en condición estable)}
+\label{tab:prueba}
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Canal & Sesgo & RMSE & \cab{Ancho\\95\,\%} & \cab{Cob.\\estable} & \cab{Cob.\\perturbada} & \cab{Cob.\\falla} & \cab{Cob. P5\\por unidad} & \cab{RMSE\\desarrollo} \\
+\midrule
+\csname @@input\endcsname tabla_prueba.tex
+\bottomrule
+\multicolumn{9}{@{}l}{\footnotesize Sesgo, RMSE y ancho en \textdegree C. P5: percentil 5 de la cobertura por trayectoria. EE de la cobertura: máx. 0,0031. Resaltado: mejora recomendada.}\\
+\multicolumn{9}{@{}l}{\footnotesize Última fila: lectura de aire usada como si fuera $T_p$.}
+\end{tabular}
+\end{table*}
 
 \subsection{Validación en semillas de prueba}
 \label{sec:prueba}
