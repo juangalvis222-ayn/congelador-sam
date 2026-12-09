@@ -13,6 +13,8 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI / "referencia"))
 from simulador_referencia_examen_3 import simulate  # noqa: E402
 
+sys.stdout.reconfigure(encoding="utf-8")
+
 DATOS = AQUI / "datos"
 ESCENARIOS = ("nominal", "puerta_oculta", "perdida", "falla")
 SEMILLAS = list(range(101, 106)) + list(range(201, 206))

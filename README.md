@@ -17,16 +17,24 @@ Python 3.10+ con `numpy`, `scipy` y `matplotlib` (`pip install -r requirements.t
 
 ## Reproducir el examen 3
 
+Desde la raíz del repositorio (≈ 8 min en total en un portátil):
+
 ```bash
-python examen3/generar_datos.py   # simulador de referencia: semillas 101-105 (desarrollo) y 201-205 (prueba), 4 escenarios
+python examen3/generar_datos.py   # simulador de referencia: semillas 101-105 (desarrollo) y 201-205 (prueba), 4 escenarios  (≈10 s)
+python examen3/verificaciones.py  # equilibrio, discretización vs RK4, constantes de tiempo, observabilidad
 python examen3/sintonia.py        # estadística de sensores y Q empírica (solo desarrollo)
-python examen3/desarrollo.py      # elección del modelo del filtro (solo desarrollo)
-python examen3/experimentos.py    # evaluación final en prueba -> examen3/resultados/tabla_metodos.csv
-python examen3/figuras.py         # figuras y análisis de observabilidad / convergencia temporal
+python examen3/desarrollo.py      # elección del modelo del KF y de la configuración del PF; cierra config.json  (≈3 min)
+python examen3/control_pf.py      # pruebas de control del PF frente al KF (5000 y 20 000 partículas)
+python examen3/experimentos.py    # evaluación final en prueba -> resultados/tabla_metodos.csv  (≈3 min)
+python examen3/figuras.py         # figuras 1-4 y análisis de convergencia temporal
+python examen3/informe/construir_informe.py   # informe HTML/PDF con los números de resultados/
+python examen3/informe/latex/tabla_resultados.py  # Tabla II de la versión LaTeX (IEEEtran, Overleaf)
 ```
 
-Los CSV de `examen3/datos/` no se versionan: se regeneran exactamente con `generar_datos.py`
-(semillas fijas). La configuración cerrada antes de evaluar prueba queda en `examen3/resultados/config.json`.
+- Los CSV de `examen3/datos/` no se versionan: se regeneran exactamente con `generar_datos.py` (semillas fijas).
+- Todas las métricas son deterministas. Solo `resultados/tiempos.csv` (µs por muestra) depende de la máquina.
+- `experimentos.py` solo lee `resultados/config.json`; la configuración se decide en `desarrollo.py` con semillas de desarrollo.
+- Versiones usadas: Python 3.12, numpy 2.4, scipy 1.15, matplotlib 3.10.
 
 ## Procedencia y uso de IA
 

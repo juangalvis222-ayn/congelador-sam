@@ -1,0 +1,236 @@
+% Informe Examen 3 - Sistemas Avanzados de Medición 2026-2
+% Compilar con pdfLaTeX (Overleaf). La Tabla II se genera con: python tabla_resultados.py
+\documentclass[journal,a4paper]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage{textcomp}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{azulclaro}{HTML}{EEF3F8}
+\definecolor{naranjaclaro}{HTML}{FDF0EB}
+\definecolor{verdeclaro}{HTML}{E7F2E8}
+\newcommand{\gC}{\,\textdegree C}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=3pt}
+\graphicspath{{figuras/}}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+\begin{document}
+
+\title{Estimación de la temperatura de un medicamento congelado con filtro de Kalman lineal y filtro de partículas}
+
+\author{Juan Diego García Galvis, código 1193227751\\
+\textit{Maestría en Ingeniería Eléctrica, Universidad Tecnológica de Pereira}\\
+\textit{Sistemas Avanzados de Medición 2026-2 --- Examen 3 --- Trabajo individual}\\[2pt]
+\footnotesize Repositorio: [ENLACE\_REPO] (rama \texttt{examen-3}, commit [COMMIT]) --- Video: [ENLACE\_VIDEO]}
+
+\maketitle
+
+\begin{abstract}
+Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor lleva la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 50\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cadena de frío, filtro de Kalman, filtro de partículas, observabilidad, incertidumbre.
+\end{IEEEkeywords}
+
+% ------------------------------------------------------------------
+\section{Introducción}
+En la cadena de frío no basta con medir el aire: el medicamento responde con retraso y su temperatura debe conocerse con una incertidumbre declarada \cite{enunciado,cdc}. Condiciones del caso:
+\begin{itemize}
+\item Consigna de aire $-25$\gC, termostato en $[-26,-24]$\gC.
+\item Rango del producto $[-50,-15]$\gC; meta: intervalo del 95\,\% con ancho $\le 2$\gC{} en operación estable.
+\item Escenarios: \textbf{nominal} (puerta conocida), \textbf{puerta oculta}, \textbf{pérdida} de todas las mediciones (10\,min, hora 6) y \textbf{falla} de refrigeración (2\,h, hora 4).
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Metodología}
+\subsection{Separación de la información}
+Se usó el simulador de referencia del examen \cite{enunciado} sin modificaciones. Los filtros solo reciben lo que tendría un equipo real (Fig.~\ref{fig:flujo}); la verdad simulada se usa únicamente para evaluar. Las semillas 101--105 (desarrollo) sirvieron para sintonizar; la configuración se cerró en un archivo antes de correr las semillas 201--205 (prueba).
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\small, caja/.style={draw, rounded corners=2pt, align=center, minimum width=2.6cm, minimum height=1.1cm}, flecha/.style={-{Stealth[length=2mm]}}]
+\node[caja, fill=azulclaro] (sim) {Simulador de\\referencia};
+\node[caja, right=0.7cm of sim] (med) {Mediciones\\\footnotesize $q$, $T_e$, aire $\times 2$, pared\\\footnotesize puerta (solo nominal)};
+\node[caja, fill=azulclaro, right=0.7cm of med] (fil) {Filtros\\\footnotesize KF y PF $\to T_p \pm$ IC 95\,\%};
+\node[caja, fill=naranjaclaro, dashed, below=0.8cm of med] (ver) {Verdad simulada\\\footnotesize solo para evaluar};
+\node[caja, below=0.8cm of fil] (eva) {Evaluación\\\footnotesize error, intervalo, alarmas};
+\draw[flecha] (sim) -- (med);
+\draw[flecha] (med) -- (fil);
+\draw[flecha] (fil) -- (eva);
+\draw[flecha, dashed] (sim) |- (ver);
+\draw[flecha, dashed] (ver) -- (eva);
+\end{tikzpicture}}
+\caption{Flujo de información. La verdad (línea discontinua) nunca entra a los filtros.}
+\label{fig:flujo}
+\end{figure}
+
+\subsection{Modelo}
+Estados $x=[T_a, T_p, T_w]^\top$ (aire, producto, pared) y entradas $u=[q, T_e]^\top$, con los balances de la separata \cite{enunciado}. Se discretizó de forma exacta con $\Delta t = 10$\,s mediante la exponencial de una matriz aumentada, que no requiere invertir $A$. La Tabla~\ref{tab:verif} resume las verificaciones.
+
+\begin{table}[!t]
+\centering
+\caption{Verificaciones del modelo}
+\label{tab:verif}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Prueba & Resultado \\
+\midrule
+Equilibrio (todo a $T_e$, $q=0$) & $|\dot x| < 10^{-17}$ \\
+Exacta frente a RK4 ($10 \times 1$\,s) & $4{,}6\cdot10^{-14}$\gC \\
+Constantes de tiempo & 8\,min; 2,3\,h; 33\,h \\
+Simulador $dt=1$\,s frente a 0,5\,s & $T_p$: 0,002\gC; $T_a$: 0,30\gC$^{*}$ \\
+Observabilidad, 3 estados & rango 3 de 3 \\
+Observabilidad, 6 estados & rango 5 de 6 \\
+\bottomrule
+\multicolumn{2}{@{}l}{\footnotesize $^{*}$ Desfase en la conmutación del termostato.}
+\end{tabular}
+\end{table}
+
+\subsection{Filtros}
+\begin{itemize}
+\item \textbf{R}: del residuo de los sensores en desarrollo ($\sigma$ = 0,15; 0,35 y 0,20\gC{} para RTD, NTC y pared), más el sesgo fijo de cada sensor.
+\item \textbf{Q}: residuo de predicción a un paso del modelo nominal; recoge el error de parámetros ($\pm 10$\,\%) y, con la puerta oculta, las aperturas.
+\item \textbf{Inicio}: primera medición, con $T_p = T_a$ y $\sigma = 2$\gC.
+\item \textbf{KF} \cite{kalman}: forma de Joseph, sin invertir matrices; si faltan mediciones solo predice.
+\item \textbf{PF} bootstrap \cite{gordon}: $N$ = 200 y 1000, pesos en logaritmo, remuestreo sistemático si $N_\mathrm{eff} < N/2$; tres semillas por caso.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Construir, comprobar, corregir}
+La Fig.~\ref{fig:proceso} resume el proceso de desarrollo; todas las decisiones se tomaron con las semillas de desarrollo.
+
+\begin{figure}[!t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\small, caja/.style={draw, rounded corners=2pt, align=center, text width=3.5cm, minimum height=1.0cm}, flecha/.style={-{Stealth[length=2mm]}}, node distance=0.45cm]
+% Kalman
+\node[caja, fill=azulclaro] (k1) {\textbf{Kalman}\\\footnotesize modelo del enunciado (3 estados)};
+\node[caja, fill=naranjaclaro, below=of k1] (k2) {Cobertura 21\,\%, sesgo $+0{,}88$\gC\\\footnotesize más ruido de proceso: no cambia};
+\node[caja, below=of k2] (k3) {Diagnóstico: error de hasta\\\footnotesize $\pm 2{,}5$\,W en el balance del aire};
+\node[caja, below=of k3] (k4) {Aumentar el estado: sesgos\\\footnotesize de sensor + calor $q_d$ (6 estados)};
+\node[caja, fill=verdeclaro, below=of k4] (k5) {\textbf{KF-6: cobertura 95\,\%}\\\footnotesize ancho 1,6\gC, elegido};
+% Partículas
+\node[caja, fill=azulclaro, right=0.6cm of k1] (p1) {\textbf{Partículas}\\\footnotesize mismo modelo e información};
+\node[caja, fill=naranjaclaro, below=of p1] (p2) {Intervalos casi nulos\\\footnotesize aunque $N_\mathrm{eff}$ sea alto};
+\node[caja, below=of p2] (p3) {Control: con ruido en todos los\\\footnotesize estados el PF coincide con el KF};
+\node[caja, below=of p3] (p4) {Causa: estados casi estáticos\\\footnotesize $\to$ núcleo Liu--West \cite{liuwest}};
+\node[caja, fill=verdeclaro, below=of p4] (p5) {\textbf{PF-6: cobertura 18--50\,\%}\\\footnotesize mejora, sin llegar al 95\,\%};
+\foreach \a/\b in {k1/k2,k2/k3,k3/k4,k4/k5,p1/p2,p2/p3,p3/p4,p4/p5} \draw[flecha] (\a) -- (\b);
+\end{tikzpicture}}
+\caption{Proceso de desarrollo de cada filtro: hallazgo (naranja), diagnóstico, corrección y resultado (verde).}
+\label{fig:proceso}
+\end{figure}
+
+\subsection{Kalman: modelo aumentado}
+Con los parámetros sorteados ($\pm 10$\,\%), el balance del aire tiene un error fijo de hasta $\pm 2{,}5$\,W que el KF-3 atribuye al producto: 1\,W equivale a 0,33\gC{} en $T_p$. Por eso aumentar $Q$ no lo corrige. Se agregaron tres estados: un sesgo común de los sensores de aire, el sesgo de pared y una perturbación de calor $q_d$ ($\sigma$ inicial de 3\,W). Solo con $q_d$ se alcanza el 95\,\% (Fig.~\ref{fig:desarrollo}).
+
+El modelo de 6 estados tiene rango 5: un desplazamiento común de las temperaturas, compensado por los sesgos y $q_d$, no se distingue de un error de calibración. La incertidumbre de $T_p$ queda acotada por la incertidumbre a priori de los sensores, que es la real del problema.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_desarrollo.png}
+\caption{Desarrollo: cobertura y ancho del KF según el número de estados. Líneas: 95\,\% nominal y meta de 2\gC.}
+\label{fig:desarrollo}
+\end{figure}
+
+\subsection{Partículas: empobrecimiento}
+El código del PF se validó contra el KF: con ruido en todos los estados y 5000 partículas da $T_p = -23{,}94 \pm 0{,}47$\gC{} frente a $-24{,}05 \pm 0{,}50$\gC. En este problema, en cambio, $T_p$ casi no tiene ruido de proceso ($\sim 2\cdot10^{-5}$\gC{} por paso) y los estados añadidos son constantes. Tras cientos de remuestreos todas las partículas descienden de pocas trayectorias y el intervalo colapsa, incluso con 20\,000 partículas. Se mitigó con un núcleo de Liu--West \cite{liuwest} y una dinámica artificial elegidos en desarrollo ($a = 0{,}9$).
+
+% ------------------------------------------------------------------
+\section{Resultados en prueba}
+
+\begin{table*}[!t]
+\centering
+\caption{Resultados de $T_p$ en prueba (semillas 201--205, desde la primera hora; PF: media de tres semillas)}
+\label{tab:resultados}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Escenario & Método & RMSE (\textdegree C) & Sesgo (\textdegree C) & Ancho IC medio (\textdegree C) & Ancho IC última hora (\textdegree C) & Cobertura \\
+\midrule
+\csname @@input\endcsname tabla_resultados.tex
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize Ancho IC: ancho total del intervalo del 95\,\%. Resaltado: método recomendado.}
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{fig2_trayectorias_201.png}
+\caption{Semilla de prueba 201. KF-6 (azul, con su intervalo) sigue a $T_p$ verdadero (naranja); KF-3 queda por encima. En la falla el producto sube durante 2\,h y KF-6 reproduce el retraso. Las franjas grises marcan la pérdida y la falla.}
+\label{fig:trayectorias}
+\end{figure*}
+
+\textbf{Lectura de la Tabla~\ref{tab:resultados}:}
+\begin{itemize}
+\item \textbf{KF-6} cubre la verdad el 89--99,9\,\% del tiempo, con ancho medio de 1,5--1,7\gC{} que baja a 0,5--0,6\gC{} al final (Fig.~\ref{fig:trayectorias}).
+\item \textbf{KF-3} queda sesgado ($+0{,}15$ a $+0{,}79$\gC) y cubre solo el 19--29\,\%.
+\item \textbf{PF}: errores puntuales similares a KF-6 (0,53 frente a 0,55\gC{} con puerta oculta), pero intervalos de milésimas de grado (PF-3) o de unos 0,2\gC{} (PF-6). Su RMSE varía 0,19--0,37\gC{} entre semillas.
+\item $N_\mathrm{eff}/N$ se mantiene en 0,6--0,7 y no hubo fallas numéricas.
+\item Costo por muestra: KF $\approx$ 43\,\textmu s; PF-200 $\approx$ 68\,\textmu s; PF-1000 $\approx$ 152\,\textmu s; PF-6 $\approx$ 224\,\textmu s.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_diagnostico_kf.png}
+\caption{KF-6. Izquierda: sin mediciones, $\sigma(T_a)$ crece de 0,14 a 0,51\gC{} y se recupera con la primera medición; $\sigma(T_p)$ apenas cambia. Derecha: el filtro aprende $q_d$ a lo largo de las 12\,h.}
+\label{fig:kf}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_particulas.png}
+\caption{PF-6, escenario nominal. $N_\mathrm{eff}/N$ se mantiene sobre el umbral (línea), pero el intervalo de $T_p$ se angosta mucho más que el del KF.}
+\label{fig:pf}
+\end{figure}
+
+\subsection{Alarmas}
+En ninguna corrida $T_p$ salió de $[-50,-15]$\gC{} (máximo $-22{,}6$\gC), así que todos los métodos indicaron \emph{dentro}, sin alarmas falsas. Para probar la lógica se repitió la falla con un límite de prueba de $-23{,}5$\gC{} (no es un requisito):
+\begin{itemize}
+\item $T_p$ supera el límite en las 5 corridas, por menos de 1\gC.
+\item \textbf{KF-6}: aviso (intervalo indeterminado) en las 5 corridas, sin demora; alarma confirmada (intervalo completamente fuera) en 3 de 5, con demora de 4--20\,min. En las otras la excursión es menor que el semiancho del intervalo. 29 muestras de alarma falsa.
+\item \textbf{PF-6}: confirma en 4 de 5 corridas y antes, pero con 2487 muestras de alarma falsa por sus intervalos angostos.
+\item Un intervalo bien calibrado se traduce en alarmas confiables.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Discusión}
+\begin{itemize}
+\item \textbf{Cuándo conviene cada filtro.} Con modelo lineal y ruido gaussiano el KF es óptimo: aquí da los intervalos mejor calibrados a menor costo. El PF tendría sentido para lo no lineal, como el estado de la puerta, combinado con un KF para el resto (Rao-Blackwellización).
+\item \textbf{Datos ausentes.} Los filtros solo predicen; 10\,min es poco frente a la constante de 2,3\,h del producto y $T_p$ casi no se afecta (Fig.~\ref{fig:kf}).
+\item \textbf{Puerta oculta.} La cobertura de KF-6 baja de 99,9\,\% a 89\,\% y el NIS medio sube de 3,2 a 3,7 (esperado: 3): las aperturas no informadas lo vuelven algo sobreconfiado. En nominal el intervalo es conservador.
+\item \textbf{Sesgo residual.} KF-6 conserva de $+0{,}16$ a $+0{,}40$\gC, del orden de la calibración de los sensores, que el modelo no puede separar.
+\item \textbf{Meta de 2\gC.} El ancho medio la cumple, y muestra a muestra se cumple en el 66--71\,\% de la operación estable: al inicio el intervalo es ancho y luego baja a unos 0,6\gC.
+\item \textbf{Medir solo el aire no basta.} En la falla su RMSE frente a $T_p$ es 2,6\gC.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Conclusiones}
+\begin{itemize}
+\item El KF con estado aumentado es el estimador recomendado: RMSE de 0,25--0,55\gC, cobertura de 89--99,9\,\% y ancho medio dentro de la meta, a unos 50\,\textmu s por muestra.
+\item El modelo de 3 estados del enunciado es sobreconfiado porque no representa el error de parámetros; el diagnóstico en desarrollo lo identificó y corrigió.
+\item El PF da errores puntuales del mismo orden, pero subestima sus intervalos en estados casi estáticos; el paso siguiente es un PF Rao-Blackwellizado.
+\end{itemize}
+
+\vspace{4pt}
+\noindent\textbf{Declaración.} Trabajo individual. El código se desarrolló con un asistente de IA (Claude) bajo dirección del autor, en código, diagnóstico y redacción preliminar; los resultados se verificaron con pruebas físicas, la verdad de desarrollo, la prueba de control del PF frente al KF y la revisión de cada figura.
+
+\begin{thebibliography}{5}
+\bibitem{enunciado} G.~A. Holguín Londoño, ``Separata: Modelo térmico del congelador'' y ``Examen 3: Kalman lineal y partículas'', Sistemas Avanzados de Medición, Universidad Tecnológica de Pereira, 2026.
+\bibitem{cdc} Centers for Disease Control and Prevention, ``Vaccine storage and handling,'' en \emph{Epidemiology and Prevention of Vaccine-Preventable Diseases (Pink Book)}, cap.~5.
+\bibitem{liuwest} J.~Liu y M.~West, ``Combined parameter and state estimation in simulation-based filtering,'' en \emph{Sequential Monte Carlo Methods in Practice}, A.~Doucet, N.~de Freitas y N.~Gordon, Eds. New York: Springer, 2001, pp.~197--223.
+\bibitem{gordon} N.~J. Gordon, D.~J. Salmond y A.~F.~M. Smith, ``Novel approach to nonlinear/non-Gaussian Bayesian state estimation,'' \emph{IEE Proc. F}, vol.~140, no.~2, pp.~107--113, 1993.
+\bibitem{kalman} R.~E. Kalman, ``A new approach to linear filtering and prediction problems,'' \emph{J. Basic Eng.}, vol.~82, no.~1, pp.~35--45, 1960.
+\end{thebibliography}
+
+\end{document}

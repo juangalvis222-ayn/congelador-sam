@@ -1,0 +1,45 @@
+{
+ "equilibrio_max_derivada": 1.3010426069826053e-18,
+ "exacta_vs_rk4_max_C": 4.618527782440651e-14,
+ "constantes_tiempo_h": [
+  0.13414381461123087,
+  2.2682341687940384,
+  32.84877342707236
+ ],
+ "observabilidad_3_puerta_0": {
+  "rango": 3,
+  "n": 3,
+  "cond": 240.74951114997495
+ },
+ "observabilidad_3_puerta_1": {
+  "rango": 3,
+  "n": 3,
+  "cond": 236.28713240908894
+ },
+ "observabilidad_6_puerta_0": {
+  "rango": 5,
+  "n": 6,
+  "cond": 2.419128229407439e+16,
+  "direccion_nula_[Ta,Tp,Tw,ba,bw,qd]": [
+   1.0,
+   1.0,
+   0.909,
+   -1.0,
+   -0.909,
+   0.877
+  ]
+ },
+ "observabilidad_6_puerta_1": {
+  "rango": 5,
+  "n": 6,
+  "cond": 8.401010895702688e+16,
+  "direccion_nula_[Ta,Tp,Tw,ba,bw,qd]": [
+   -0.078,
+   -0.078,
+   -0.071,
+   0.078,
+   0.071,
+   -1.0
+  ]
+ }
+}

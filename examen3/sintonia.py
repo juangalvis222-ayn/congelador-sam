@@ -3,11 +3,14 @@
 Usar la verdad de desarrollo para estimar Q y R es un ensayo de desarrollo permitido por la guía;
 los filtros nunca reciben la verdad: solo las matrices resultantes.
 """
+import sys
 from pathlib import Path
 
 import numpy as np
 
 from filtros import leer_mediciones, leer_verdad, modelo_discreto
+
+sys.stdout.reconfigure(encoding="utf-8")
 
 DATOS = Path(__file__).resolve().parent / "datos"
 DESARROLLO = range(101, 106)

@@ -3,9 +3,12 @@
 Los filtros solo reciben: tiempo, potencia aplicada, ambiente, mediciones (RTD, NTC, pared) y,
 en el escenario nominal, el registro de puerta. Nunca la temperatura verdadera del producto.
 
-Variantes de estado:
-  * "3": x = [Ta, Tp, Tw]                     (H del enunciado; el sesgo de sensor va en R)
-  * "5": x = [Ta, Tp, Tw, b_aire, b_pared]    (sesgos constantes por trayectoria como estados)
+Variantes de estado (ver modelo_discreto):
+  * "3": x = [Ta, Tp, Tw]                          (H del enunciado; el sesgo de sensor va en R)
+  * "5": x = [Ta, Tp, Tw, b_aire, b_pared]         (sesgos constantes por trayectoria como estados)
+  * "6": x = [Ta, Tp, Tw, b_aire, b_pared, qd]     (+ perturbación de calor sobre el aire; la elegida)
+"Fallas numéricas" cuenta: en KF, covarianzas no finitas o no semidefinidas; en PF, pasos en que
+todos los pesos resultan no finitos (verosimilitudes nulas o NaN) y se reinician a 1/N.
 """
 import sys
 import time
@@ -33,7 +36,7 @@ class Serie:
 
 def leer_mediciones(ruta):
     import csv
-    filas = list(csv.DictReader(open(ruta, newline="")))
+    filas = list(csv.DictReader(open(ruta, newline="", encoding="utf-8")))
     f = lambda s: float(s) if s not in ("", None) else np.nan
     t = np.array([f(r["t_s"]) for r in filas])
     u = np.array([[f(r["q_frio_W"]), f(r["T_amb_C"])] for r in filas])
@@ -44,7 +47,7 @@ def leer_mediciones(ruta):
 
 def leer_verdad(ruta):
     import csv
-    filas = list(csv.DictReader(open(ruta, newline="")))
+    filas = list(csv.DictReader(open(ruta, newline="", encoding="utf-8")))
     x = np.array([[float(r["T_aire_C"]), float(r["T_producto_C"]), float(r["T_pared_C"])] for r in filas])
     d = np.array([float(r["puerta_real"]) for r in filas])
     return x, d
@@ -168,8 +171,7 @@ def _regularizar(Xr, X, w, rng, a):
     return a * Xr + (1 - a) * m + np.sqrt(1 - a * a) * rng.standard_normal(Xr.shape) @ L.T
 
 
-def particulas(serie: Serie, mod: ModeloDiscreto, x0, P0, Q, R, N=1000, semilla=0, a_liu_west=None,
-               rugosidad=0.0):
+def particulas(serie: Serie, mod: ModeloDiscreto, x0, P0, Q, R, N=1000, semilla=0, a_liu_west=None):
     rng = np.random.default_rng(semilla)
     K, n = len(serie.t), mod.n
     LQ = np.linalg.cholesky(Q)
@@ -210,9 +212,6 @@ def particulas(serie: Serie, mod: ModeloDiscreto, x0, P0, Q, R, N=1000, semilla=
             Xr = X[_remuestreo_sistematico(w, rng)]
             if a_liu_west is not None:   # núcleo con la media y covarianza ponderadas previas
                 Xr = _regularizar(Xr, X, w, rng, a_liu_west)
-            if rugosidad:                # Gordon et al. (1993): σ_j = K·E_j·N^(-1/n)
-                E = Xr.max(axis=0) - Xr.min(axis=0)
-                Xr = Xr + rng.standard_normal(Xr.shape) * (rugosidad * E * N ** (-1.0 / n))
             X = Xr
             w = np.full(N, 1.0 / N)
             remuestreos[k] = True

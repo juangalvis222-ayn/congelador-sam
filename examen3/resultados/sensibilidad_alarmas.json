@@ -1,0 +1,588 @@
+{
+ "rango_sensibilidad": [
+  -50.0,
+  -23.5
+ ],
+ "resumen_falla": {
+  "KF-6": {
+   "corridas_con_excursion": 5,
+   "muestras_excursion": 3702,
+   "omisiones": 1873,
+   "falsas": 29,
+   "avisos_sin_excursion": 11826,
+   "demora_media_min": null,
+   "demora_aviso_media_min": 0.0
+  },
+  "PF-6/1000": {
+   "corridas_con_excursion": 5,
+   "muestras_excursion": 3702,
+   "omisiones": 732,
+   "falsas": 2487,
+   "avisos_sin_excursion": 3857,
+   "demora_media_min": null,
+   "demora_aviso_media_min": null
+  }
+ },
+ "por_corrida": {
+  "nominal_201": {
+   "KF-6": {
+    "dentro": 0.8083817217874274,
+    "indet": 0.19161827821257257,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 759,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.888913064202875
+   },
+   "PF-6/1000": {
+    "dentro": 0.9283009341075485,
+    "indet": 0.0716990658924514,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 284,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.888913064202875
+   }
+  },
+  "nominal_202": {
+   "KF-6": {
+    "dentro": 0.7111840444332239,
+    "indet": 0.2888159555667761,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1144,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.909146716222278
+   },
+   "PF-6/1000": {
+    "dentro": 0.9404190860893714,
+    "indet": 0.05958091391062863,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 236,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.909146716222278
+   }
+  },
+  "nominal_203": {
+   "KF-6": {
+    "dentro": 0.7361777328957334,
+    "indet": 0.2638222671042666,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1045,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.869702319320766
+   },
+   "PF-6/1000": {
+    "dentro": 0.6064125220903812,
+    "indet": 0.3935874779096188,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1559,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.869702319320766
+   }
+  },
+  "nominal_204": {
+   "KF-6": {
+    "dentro": 0.9994950770007573,
+    "indet": 0.0005049229992426155,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 2,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.891232598560755
+   },
+   "PF-6/1000": {
+    "dentro": 1.0,
+    "indet": 0.0,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 0,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.891232598560755
+   }
+  },
+  "nominal_205": {
+   "KF-6": {
+    "dentro": 0.9679373895480939,
+    "indet": 0.03206261045190609,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 127,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.92546300503072
+   },
+   "PF-6/1000": {
+    "dentro": 0.7952537238071195,
+    "indet": 0.20474627619288058,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 811,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.92546300503072
+   }
+  },
+  "puerta_oculta_201": {
+   "KF-6": {
+    "dentro": 0.7240595809139106,
+    "indet": 0.27594041908608935,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1093,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.888913064202875
+   },
+   "PF-6/1000": {
+    "dentro": 0.5054279222418581,
+    "indet": 0.17470335773794496,
+    "fuera": 0.3198687200201969,
+    "falsas": 1267,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1959,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.888913064202875
+   }
+  },
+  "puerta_oculta_202": {
+   "KF-6": {
+    "dentro": 0.5130017672304974,
+    "indet": 0.48699823276950266,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1929,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.909146716222278
+   },
+   "PF-6/1000": {
+    "dentro": 1.0,
+    "indet": 0.0,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 0,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.909146716222278
+   }
+  },
+  "puerta_oculta_203": {
+   "KF-6": {
+    "dentro": 0.6200454430699318,
+    "indet": 0.3799545569300682,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1505,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.869702319320766
+   },
+   "PF-6/1000": {
+    "dentro": 1.0,
+    "indet": 0.0,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 0,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.869702319320766
+   }
+  },
+  "puerta_oculta_204": {
+   "KF-6": {
+    "dentro": 0.48068669527896996,
+    "indet": 0.51931330472103,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 2057,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.891232598560755
+   },
+   "PF-6/1000": {
+    "dentro": 0.9772784650340823,
+    "indet": 0.022721534965917698,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 90,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.891232598560755
+   }
+  },
+  "puerta_oculta_205": {
+   "KF-6": {
+    "dentro": 0.9002777076495835,
+    "indet": 0.09972229235041656,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 395,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.92546300503072
+   },
+   "PF-6/1000": {
+    "dentro": 0.9979803080030295,
+    "indet": 0.002019691996970462,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 8,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.92546300503072
+   }
+  },
+  "perdida_201": {
+   "KF-6": {
+    "dentro": 0.7240595809139106,
+    "indet": 0.27594041908608935,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1093,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.888913064202875
+   },
+   "PF-6/1000": {
+    "dentro": 0.5097197677354204,
+    "indet": 0.17041151224438272,
+    "fuera": 0.3198687200201969,
+    "falsas": 1267,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1942,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.888913064202875
+   }
+  },
+  "perdida_202": {
+   "KF-6": {
+    "dentro": 0.5130017672304974,
+    "indet": 0.48699823276950266,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1929,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.909146716222278
+   },
+   "PF-6/1000": {
+    "dentro": 1.0,
+    "indet": 0.0,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 0,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.909146716222278
+   }
+  },
+  "perdida_203": {
+   "KF-6": {
+    "dentro": 0.6200454430699318,
+    "indet": 0.3799545569300682,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 1505,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.869702319320766
+   },
+   "PF-6/1000": {
+    "dentro": 1.0,
+    "indet": 0.0,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 0,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.869702319320766
+   }
+  },
+  "perdida_204": {
+   "KF-6": {
+    "dentro": 0.4809391567785913,
+    "indet": 0.5190608432214088,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 2056,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.891232598560755
+   },
+   "PF-6/1000": {
+    "dentro": 0.9772784650340823,
+    "indet": 0.022721534965917698,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 90,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.891232598560755
+   }
+  },
+  "perdida_205": {
+   "KF-6": {
+    "dentro": 0.9002777076495835,
+    "indet": 0.09972229235041656,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 395,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.92546300503072
+   },
+   "PF-6/1000": {
+    "dentro": 0.9979803080030295,
+    "indet": 0.002019691996970462,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 0,
+    "avisos_sin_excursion": 8,
+    "muestras_excursion": 0,
+    "excursion_real": false,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -24.92546300503072
+   }
+  },
+  "falla_201": {
+   "KF-6": {
+    "dentro": 0.1921232012118152,
+    "indet": 0.8078767987881847,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 769,
+    "avisos_sin_excursion": 2431,
+    "muestras_excursion": 769,
+    "excursion_real": true,
+    "demora_min": null,
+    "demora_aviso_min": 0.0,
+    "tp_max": -22.994210296391934
+   },
+   "PF-6/1000": {
+    "dentro": 0.03382984094925524,
+    "indet": 0.2055036606917445,
+    "fuera": 0.7606664983590002,
+    "falsas": 2244,
+    "omisiones": 0,
+    "avisos_sin_excursion": 3058,
+    "muestras_excursion": 769,
+    "excursion_real": true,
+    "demora_min": 0.0,
+    "demora_aviso_min": 0.0,
+    "tp_max": -22.994210296391934
+   }
+  },
+  "falla_202": {
+   "KF-6": {
+    "dentro": 0.04948245392577632,
+    "indet": 0.8280737187578894,
+    "fuera": 0.12244382731633426,
+    "falsas": 0,
+    "omisiones": 289,
+    "avisos_sin_excursion": 2991,
+    "muestras_excursion": 774,
+    "excursion_real": true,
+    "demora_min": 6.0,
+    "demora_aviso_min": 0.0,
+    "tp_max": -23.001748322169774
+   },
+   "PF-6/1000": {
+    "dentro": 0.8788184801817723,
+    "indet": 0.04443322393335016,
+    "fuera": 0.07674829588487755,
+    "falsas": 0,
+    "omisiones": 470,
+    "avisos_sin_excursion": 0,
+    "muestras_excursion": 774,
+    "excursion_real": true,
+    "demora_min": 15.666666666666666,
+    "demora_aviso_min": 7.833333333333333,
+    "tp_max": -23.001748322169774
+   }
+  },
+  "falla_203": {
+   "KF-6": {
+    "dentro": 0.044685685432971474,
+    "indet": 0.778591264832113,
+    "fuera": 0.17672304973491543,
+    "falsas": 0,
+    "omisiones": 531,
+    "avisos_sin_excursion": 2553,
+    "muestras_excursion": 1231,
+    "excursion_real": true,
+    "demora_min": 20.333333333333332,
+    "demora_aviso_min": 0.0,
+    "tp_max": -22.63746850837301
+   },
+   "PF-6/1000": {
+    "dentro": 0.6210552890684171,
+    "indet": 0.05983337541024994,
+    "fuera": 0.319111335521333,
+    "falsas": 33,
+    "omisiones": 0,
+    "avisos_sin_excursion": 270,
+    "muestras_excursion": 1231,
+    "excursion_real": true,
+    "demora_min": 0.0,
+    "demora_aviso_min": 0.0,
+    "tp_max": -22.63746850837301
+   }
+  },
+  "falla_204": {
+   "KF-6": {
+    "dentro": 0.16107043675839436,
+    "indet": 0.6690229739964655,
+    "fuera": 0.16990658924514013,
+    "falsas": 29,
+    "omisiones": 22,
+    "avisos_sin_excursion": 2657,
+    "muestras_excursion": 666,
+    "excursion_real": true,
+    "demora_min": 3.6666666666666665,
+    "demora_aviso_min": 0.0,
+    "tp_max": -23.030093459539582
+   },
+   "PF-6/1000": {
+    "dentro": 0.7003281999495077,
+    "indet": 0.07851552638222671,
+    "fuera": 0.2211562736682656,
+    "falsas": 210,
+    "omisiones": 0,
+    "avisos_sin_excursion": 521,
+    "muestras_excursion": 666,
+    "excursion_real": true,
+    "demora_min": 0.0,
+    "demora_aviso_min": 0.0,
+    "tp_max": -23.030093459539582
+   }
+  },
+  "falla_205": {
+   "KF-6": {
+    "dentro": 0.6324160565513759,
+    "indet": 0.3675839434486241,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 262,
+    "avisos_sin_excursion": 1194,
+    "muestras_excursion": 262,
+    "excursion_real": true,
+    "demora_min": null,
+    "demora_aviso_min": 0.0,
+    "tp_max": -23.34540313823066
+   },
+   "PF-6/1000": {
+    "dentro": 0.9979803080030295,
+    "indet": 0.002019691996970462,
+    "fuera": 0.0,
+    "falsas": 0,
+    "omisiones": 262,
+    "avisos_sin_excursion": 8,
+    "muestras_excursion": 262,
+    "excursion_real": true,
+    "demora_min": null,
+    "demora_aviso_min": null,
+    "tp_max": -23.34540313823066
+   }
+  }
+ }
+}

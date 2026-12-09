@@ -1,0 +1,80 @@
+[
+ {
+  "a_liu_west": 0.9,
+  "nivel": "baja",
+  "sigma_sesgo_C_por_paso": 0.002,
+  "sigma_qd_W_por_paso": 0.05,
+  "sigma_Tp_C_por_paso": 0.001,
+  "rmse": 0.6509322409255004,
+  "sesgo": 0.29466379666315407,
+  "ancho": 0.198775735114767,
+  "ancho_ultima_hora": 0.0639068243406468,
+  "cobertura": 0.09977278465034084,
+  "cobertura_estable": 0.10236941859834067
+ },
+ {
+  "a_liu_west": 0.9,
+  "nivel": "media",
+  "sigma_sesgo_C_por_paso": 0.003,
+  "sigma_qd_W_por_paso": 0.1,
+  "sigma_Tp_C_por_paso": 0.002,
+  "rmse": 0.5577228113811089,
+  "sesgo": 0.05725371088129214,
+  "ancho": 0.26616838529726466,
+  "ancho_ultima_hora": 0.1346462864137901,
+  "cobertura": 0.0392072708911891,
+  "cobertura_estable": 0.039053601542197315
+ },
+ {
+  "a_liu_west": 0.9,
+  "nivel": "alta",
+  "sigma_sesgo_C_por_paso": 0.005,
+  "sigma_qd_W_por_paso": 0.2,
+  "sigma_Tp_C_por_paso": 0.003,
+  "rmse": 0.33558009278106415,
+  "sesgo": -0.08157887058829132,
+  "ancho": 0.2543273652211989,
+  "ancho_ultima_hora": 0.1827634817567468,
+  "cobertura": 0.2856096945215855,
+  "cobertura_estable": 0.30142369468391744
+ },
+ {
+  "a_liu_west": 0.95,
+  "nivel": "baja",
+  "sigma_sesgo_C_por_paso": 0.002,
+  "sigma_qd_W_por_paso": 0.05,
+  "sigma_Tp_C_por_paso": 0.001,
+  "rmse": 0.6282269299735277,
+  "sesgo": 0.32898649242338807,
+  "ancho": 0.13443283812116397,
+  "ancho_ultima_hora": 0.0680819779199167,
+  "cobertura": 0.07192628124211059,
+  "cobertura_estable": 0.07639539772115746
+ },
+ {
+  "a_liu_west": 0.95,
+  "nivel": "media",
+  "sigma_sesgo_C_por_paso": 0.003,
+  "sigma_qd_W_por_paso": 0.1,
+  "sigma_Tp_C_por_paso": 0.002,
+  "rmse": 0.5049389868716662,
+  "sesgo": 0.16617076366079422,
+  "ancho": 0.20783651751026513,
+  "ancho_ultima_hora": 0.1256992777942644,
+  "cobertura": 0.16200454430699315,
+  "cobertura_estable": 0.16447278274317761
+ },
+ {
+  "a_liu_west": 0.95,
+  "nivel": "alta",
+  "sigma_sesgo_C_por_paso": 0.005,
+  "sigma_qd_W_por_paso": 0.2,
+  "sigma_Tp_C_por_paso": 0.003,
+  "rmse": 0.48904058964726776,
+  "sesgo": -0.1451042330566258,
+  "ancho": 0.24715450384759455,
+  "ancho_ultima_hora": 0.18961243754400506,
+  "cobertura": 0.1532441302701338,
+  "cobertura_estable": 0.15976688687241766
+ }
+]
