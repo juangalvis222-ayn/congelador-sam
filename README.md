@@ -8,6 +8,9 @@ Autor: **Juan Diego García Galvis** (código 1193227751) · trabajo individual.
 | `examen-2` | Gemelo digital, cadena de medida, calibración, presupuesto de incertidumbre y Monte Carlo (`examen2/`) |
 | `examen-3` | Kalman lineal y filtro de partículas sobre el Simulador de referencia del docente (`examen3/`) |
 
+Cada examen está completo en su rama (`git checkout examen-2` o `git checkout examen-3`); `main` solo
+tiene el modelo común.
+
 `comun/modelo.py` contiene el modelo térmico de la separata (balances de aire, producto y pared,
 matrices A(d), B(d), discretización exacta por modo y análisis de observabilidad).
 
