@@ -180,7 +180,7 @@ El código del PF se validó contra el KF: con ruido en todos los estados y 5000
 \item \textbf{KF-6} cubre la verdad el 89--99,9\,\% del tiempo, con ancho medio de 1,5--1,7\gC{} que baja a 0,5--0,6\gC{} al final (Fig.~\ref{fig:trayectorias}).
 \item \textbf{KF-3} queda sesgado ($+0{,}15$ a $+0{,}79$\gC) y cubre solo el 19--29\,\%.
 \item \textbf{PF}: RMSE del mismo orden que KF-6 (0,43--0,53 frente a 0,25--0,55\gC), pero intervalos angostos: 0,02--0,10\gC{} en promedio en PF-3 (milésimas al final) y 0,35--0,74\gC{} en PF-6. La desviación estándar de su RMSE entre semillas del PF es 0,19--0,37\gC.
-\item Pasar de 200 a 1000 partículas baja poco el RMSE del PF-3 (0,64--0,67 a 0,57--0,65\gC), deja la cobertura bajo el 4\,\% y duplica el costo.
+\item Pasar de 200 a 1000 partículas baja poco el RMSE del PF-3 (0,64--0,67 a 0,57--0,65\gC), deja la cobertura en 4\,\% o menos y duplica el costo.
 \item $N_\mathrm{eff}/N$ se mantiene en 0,6--0,7, el PF remuestrea en 760--1400 de los 4320 pasos y no hubo fallas numéricas.
 \item Costo por muestra: KF-3 $\approx$ 42\,\textmu s; KF-6 $\approx$ 44\,\textmu s; PF-200 $\approx$ 68\,\textmu s; PF-1000 $\approx$ 152\,\textmu s; PF-6 $\approx$ 224\,\textmu s.
 \end{itemize}
