@@ -133,6 +133,13 @@ La Fig.~\ref{fig:proceso} resume el proceso de desarrollo; todas las decisiones 
 \label{fig:proceso}
 \end{figure}
 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_desarrollo.png}
+\caption{Desarrollo: cobertura y ancho del KF según el número de estados. Líneas: 95\,\% nominal y meta de 2\gC.}
+\label{fig:desarrollo}
+\end{figure}
+
 \begin{table*}[!t]
 \centering
 \caption{Resultados de $T_p$ en prueba (semillas 201--205, excluida la primera hora; PF: media de tres semillas)}
@@ -160,12 +167,6 @@ Con los parámetros sorteados ($\pm 10$\,\%), el balance del aire tiene un error
 
 El modelo de 6 estados tiene rango 5: un desplazamiento común de las temperaturas, compensado por los sesgos y $q_d$, no se distingue de un error de calibración. La incertidumbre de $T_p$ queda acotada por la incertidumbre a priori de los sensores, que es la real del problema.
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{fig1_desarrollo.png}
-\caption{Desarrollo: cobertura y ancho del KF según el número de estados. Líneas: 95\,\% nominal y meta de 2\gC.}
-\label{fig:desarrollo}
-\end{figure}
 
 \subsection{Partículas: empobrecimiento}
 El código del PF se validó contra el KF: con ruido en todos los estados y 5000 partículas da $T_p = -23{,}94 \pm 0{,}47$\gC{} frente a $-24{,}05 \pm 0{,}50$\gC. En este problema, en cambio, $T_p$ casi no tiene ruido de proceso ($\sim 2\cdot10^{-5}$\gC{} por paso) y los estados añadidos son constantes. Tras cientos de remuestreos todas las partículas descienden de pocas trayectorias y el intervalo colapsa, incluso con 20\,000 partículas. Se mitigó con un núcleo de Liu--West \cite{liuwest} y una dinámica artificial elegidos en desarrollo ($a = 0{,}9$).
