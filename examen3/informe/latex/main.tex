@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor lleva la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 45\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
+Se estima la temperatura del producto $T_p$ de un congelador simulado, que no se mide, a partir de dos sensores de aire y uno de pared, con un filtro de Kalman lineal (KF) y un filtro de partículas (PF). El modelo de tres estados del enunciado produce un KF sobreconfiado; aumentar el estado con sesgos de sensor y una perturbación de calor lleva la cobertura al nivel nominal. En prueba, el KF aumentado logra RMSE de 0,25--0,55\gC{} y cobertura del 89--99,9\,\% a unos 44\,\textmu s por muestra. El PF logra RMSE comparable, pero sus intervalos se angostan por empobrecimiento de partículas.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -182,7 +182,7 @@ El código del PF se validó contra el KF: con ruido en todos los estados y 5000
 \item \textbf{PF}: RMSE del mismo orden que KF-6 (0,43--0,53 frente a 0,25--0,55\gC), pero intervalos angostos: 0,02--0,10\gC{} en promedio en PF-3 (milésimas al final) y 0,35--0,74\gC{} en PF-6. La desviación estándar de su RMSE entre semillas del PF es 0,19--0,37\gC.
 \item Pasar de 200 a 1000 partículas baja poco el RMSE del PF-3 (0,64--0,67 a 0,57--0,65\gC), deja la cobertura bajo el 4\,\% y duplica el costo.
 \item $N_\mathrm{eff}/N$ se mantiene en 0,6--0,7, el PF remuestrea en 760--1400 de los 4320 pasos y no hubo fallas numéricas.
-\item Costo por muestra: KF $\approx$ 43\,\textmu s; PF-200 $\approx$ 68\,\textmu s; PF-1000 $\approx$ 152\,\textmu s; PF-6 $\approx$ 224\,\textmu s.
+\item Costo por muestra: KF-3 $\approx$ 42\,\textmu s; KF-6 $\approx$ 44\,\textmu s; PF-200 $\approx$ 68\,\textmu s; PF-1000 $\approx$ 152\,\textmu s; PF-6 $\approx$ 224\,\textmu s.
 \end{itemize}
 
 \begin{figure}[!t]
@@ -222,7 +222,7 @@ En ninguna corrida $T_p$ salió de $[-50,-15]$\gC{} (máximo $-22{,}6$\gC), así
 % ------------------------------------------------------------------
 \section{Conclusiones}
 \begin{itemize}
-\item El KF con estado aumentado es el estimador recomendado: RMSE de 0,25--0,55\gC, cobertura de 89--99,9\,\% y ancho medio de 1,5--1,7\gC, a unos 45\,\textmu s por muestra. La meta de 2\gC{} se cumple en el 66--71\,\% de la operación estable, tras las primeras horas.
+\item El KF con estado aumentado es el estimador recomendado: RMSE de 0,25--0,55\gC, cobertura de 89--99,9\,\% y ancho medio de 1,5--1,7\gC, a unos 44\,\textmu s por muestra. La meta de 2\gC{} se cumple en el 66--71\,\% de la operación estable, tras las primeras horas.
 \item El modelo de 3 estados del enunciado es sobreconfiado porque no representa el error de parámetros; el diagnóstico en desarrollo lo identificó y corrigió.
 \item El PF da errores puntuales del mismo orden, pero subestima sus intervalos en estados casi estáticos; el paso siguiente es un PF Rao-Blackwellizado.
 \end{itemize}
